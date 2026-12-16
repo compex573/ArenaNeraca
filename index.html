@@ -673,15 +673,16 @@ function paketkuHtml(m){
  return html;
 }
 let activationPlan="bulanan";
-function activationPanelHtml(planId){
+function activationPanelHtml(planId,suffix){
+ suffix=suffix||"pricing";
  const p=PLANS[planId];
  const prefix=planId==="tahunan"?"AN-TAH":"AN-BUL";
  return '<div class="panel" style="margin-top:34px">'+
  '<h2 style="font-size:24px">Aktivasi paket '+p.name+'</h2>'+
  '<p style="color:var(--mut)">Laman ini khusus buat paket '+p.name+'. Kode paket lain bakal ditolak di sini, jadi paket yang aktif selalu sesuai yang kamu beli. Kodenya dikasih admin lewat WhatsApp setelah bukti bayarmu diterima.</p>'+
- '<label>Kode aktivasi '+p.name+'</label><input id="actCode" placeholder="Contoh '+prefix+'-XXXXXX" style="text-transform:uppercase">'+
- '<div id="actMsg"></div>'+
- '<button class="btn" style="width:100%;margin-top:18px" onclick="activate(\''+planId+'\')">AKTIFKAN PAKET '+p.name.toUpperCase()+'</button></div>';
+ '<label>Kode aktivasi '+p.name+'</label><input id="actCode-'+suffix+'" placeholder="Contoh '+prefix+'-XXXXXX" style="text-transform:uppercase">'+
+ '<div id="actMsg-'+suffix+'"></div>'+
+ '<button class="btn" style="width:100%;margin-top:18px" onclick="activate(\''+planId+'\',\''+suffix+'\')">AKTIFKAN PAKET '+p.name.toUpperCase()+'</button></div>';
 }
 function setActivationPlan(planId){activationPlan=planId;renderPricing()}
 function activationChooserHtml(){
@@ -725,7 +726,7 @@ function renderPricing(){
  if(isPaid(m)){
   const plan=planOf(m);
   el.innerHTML='<h2>Paketku</h2><p class="lead">Paketmu sudah aktif, jadi nggak ada pilihan paket lagi di sini. Benefitnya kamu pakai langsung di dalam level.</p>'+
-   paketkuHtml(m)+(plan.id==="bulanan"?activationPanelHtml("tahunan"):"");
+   paketkuHtml(m)+(plan.id==="bulanan"?activationPanelHtml("tahunan","paketku"):"");
   return;
  }
  el.innerHTML='<h2>Pilih paket yang cocok buat kamu</h2>'+
@@ -1595,9 +1596,9 @@ function renderCheckout(){
  '<a class="btn" style="width:100%;text-align:center" target="_blank" rel="noopener" href="https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(waText)+'">💬 KONFIRMASI LEWAT WHATSAPP</a>'+
  '<h3 style="margin:26px 0 6px">5. Aktivasi paket '+p.name+'</h3>'+
  '<p style="color:var(--mut)">Habis admin kasih kode lewat WhatsApp, masukin kodenya di sini. Laman ini khusus paket '+p.name+', kode paket lain ditolak.</p>'+
- '<label>Kode aktivasi '+p.name+'</label><input id="actCode" placeholder="Contoh '+(p.id==="tahunan"?"AN-TAH":"AN-BUL")+'-XXXXXX" style="text-transform:uppercase">'+
- '<div id="actMsg"></div>'+
- '<button class="btn" style="width:100%;margin-top:18px" onclick="activate(\''+p.id+'\')">AKTIFKAN PAKET '+p.name.toUpperCase()+'</button>';
+ '<label>Kode aktivasi '+p.name+'</label><input id="actCode-checkout" placeholder="Contoh '+(p.id==="tahunan"?"AN-TAH":"AN-BUL")+'-XXXXXX" style="text-transform:uppercase">'+
+ '<div id="actMsg-checkout"></div>'+
+ '<button class="btn" style="width:100%;margin-top:18px" onclick="activate(\''+p.id+'\',\'checkout\')">AKTIFKAN PAKET '+p.name.toUpperCase()+'</button>';
 }
 function pickMethod(id){checkout.method=id;renderCheckout()}
 async function copyText(text,msg){
@@ -1607,11 +1608,12 @@ async function copyText(text,msg){
   document.execCommand("copy");ta.remove();toast(msg);
  }
 }
-async function activate(expectedPlan){
- const m=me();const msg=document.getElementById("actMsg");
+async function activate(expectedPlan,suffix){
+ suffix=suffix||"pricing";
+ const m=me();const msg=document.getElementById("actMsg-"+suffix);
  if(!m){msg.innerHTML='<div class="err">Masuk atau bikin akun dulu, yuk. Habis itu baru masukin kode aktivasinya.</div>';return}
  if(planOf(m).id==="tahunan"){msg.innerHTML='<div class="ok">Paket Tahunanmu lagi aktif sampai '+planUntilText(m)+'. Nggak perlu aktivasi lagi, benefitnya sudah kepakai di dalam level.</div>';return}
- const code=document.getElementById("actCode").value.trim().toUpperCase();
+ const code=document.getElementById("actCode-"+suffix).value.trim().toUpperCase();
  if(!code){msg.innerHTML='<div class="err">Isi kode aktivasinya dulu, ya.</div>';return}
  const wantPrefix=expectedPlan==="tahunan"?"AN-TAH-":"AN-BUL-";
  if(!code.startsWith(wantPrefix)){
