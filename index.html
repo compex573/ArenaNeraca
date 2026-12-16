@@ -159,6 +159,7 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 .bar i{display:block;height:100%;background:var(--green)}
 .reportrow{background:var(--bg2);border:3px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
 .win .big{font-size:64px}
+body.logged-in #salesHero,body.logged-in #salesSteps,body.logged-in #salesTopics,body.logged-in #salesFaq,body.logged-in #salesFinal,body.logged-in #homePriceSection{display:none!important}
 .dash{padding:38px 0 8px;text-align:center;background:radial-gradient(900px 420px at 50% -60px,#3a2d8f 0%,transparent 65%)}
 .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;max-width:760px;margin:22px auto}
 .stat{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:14px 10px}
@@ -276,7 +277,7 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 <footer><div class="wrap">
 <p class="pix" style="font-size:12px;color:var(--gold);margin-bottom:10px">ARENA NERACA</p>
 <p>Belajar akuntansi sambil main. Satu case per level, tumbangin boss di Level 30.</p>
-<p style="margin-top:8px">Masih versi uji pasar. Akunmu kesimpan di perangkat ini.</p>
+<p style="margin-top:8px" id="footerNote">Akun dan progresmu kesimpan di perangkat ini.</p>
 </div></footer>
 <div class="toast" id="toast"></div>
 <script>
@@ -349,13 +350,17 @@ function renderHome(){
  const dash=document.getElementById("dashHome");
  const sales=["salesHero","salesSteps","salesTopics","salesFaq","salesFinal"];
  const priceSec=document.getElementById("homePriceSection");
+ const foot=document.getElementById("footerNote");
  if(!dash)return;
  if(!m){
+  document.body.classList.remove("logged-in");
   dash.style.display="none";dash.innerHTML="";
   sales.forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=""});
   if(priceSec)priceSec.style.display="";
+  if(foot)foot.textContent="Akun dan progresmu kesimpan di perangkat ini.";
   return;
  }
+ document.body.classList.add("logged-in");
  sales.forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none"});
  if(priceSec)priceSec.style.display="none";
  const plan=planOf(m);
@@ -387,6 +392,7 @@ function renderHome(){
   upsell='<div class="dashcard" style="text-align:center"><h3>Level gratisnya dikit lagi habis</h3><p style="color:var(--mut)">Kamu sudah sampai Level '+next+' dari 7 level gratis. Kalau mau lanjut semua level, paket Bulanan cuma '+rp(PLANS.bulanan.price)+' dan nyawamu jadi tidak terbatas.</p><button class="btn small" style="margin-top:14px" onclick="renderPricing();show(\'pricing\')">LIHAT PAKETNYA</button></div>';
  }
  const until=paid&&planUntilText(m)?' sampai '+planUntilText(m):"";
+ if(foot)foot.textContent=paid?("Paket "+plan.name+" kamu aktif"+until+". Progresmu kesimpan di perangkat ini."):"Progresmu kesimpan di perangkat ini.";
  dash.innerHTML='<div class="dash"><div class="wrap">'+
  '<div class="badge">Paket '+plan.name+' lagi aktif'+until+'</div>'+
  '<h1>Halo, '+first+'. <span class="hl">Yuk lanjut main.</span></h1>'+
