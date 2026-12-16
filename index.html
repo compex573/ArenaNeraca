@@ -171,7 +171,7 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 <a href="#" onclick="goMap();return false">Peta Level</a>
 <a href="#" onclick="show('board');renderBoard();return false">Peringkat</a>
 <a href="#" onclick="show('report');renderReport();return false">Laporan</a>
-<a href="#" onclick="show('pricing');return false">Harga</a>
+<a href="#" id="priceNav" onclick="renderPricing();show('pricing');return false">Harga</a>
 <a href="#" id="authLink" onclick="authNav();return false">Masuk</a>
 </nav>
 </div></header>
@@ -219,8 +219,8 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 <div class="legend"><span>🟢 Selesai</span><span>🟡 Level sekarang</span><span>🔒 Beresin level sebelumnya dulu</span><span>👑 Boss Level 30</span></div>
 </div></div></section>
 <section style="background:var(--bg2)"><div class="wrap">
-<h2>Harganya ramah kantong mahasiswa</h2>
-<p class="lead">Mulai gratis dulu aja. Lanjut bayar kalau kamu ngerasa ini ngebantu. Yang gratis punya 5 nyawa, nambah 1 tiap 30 menit. Yang berbayar nyawanya tidak terbatas.</p>
+<h2 id="homePriceTitle">Harganya ramah kantong mahasiswa</h2>
+<p class="lead" id="homePriceLead">Mulai gratis dulu aja. Lanjut bayar kalau kamu ngerasa ini ngebantu. Yang gratis punya 5 nyawa, nambah 1 tiap 30 menit. Yang berbayar nyawanya tidak terbatas.</p>
 <div class="pricegrid" id="priceGrid"></div>
 </div></section>
 <section><div class="wrap">
@@ -254,18 +254,7 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 <div class="board" id="boardList"></div>
 </div></section></div>
 <div class="view" id="view-report"><section><div class="wrap"><div class="panel" id="reportPanel" style="max-width:760px"></div></div></section></div>
-<div class="view" id="view-pricing"><section><div class="wrap">
-<h2>Pilih paket yang cocok buat kamu</h2>
-<p class="lead">Semua pemain baru gratis 7 level pertama. Paket berbayar buka semua level, pembahasan pola kesalahan yang muncul tiap kamu jawab, template Excel yang bisa diunduh di tiap case, dan nyawa tidak terbatas. Paket Tahunan dapat laporan kelemahan per topik dari riwayat jawabanmu sendiri. Yang gratis punya 5 nyawa, jawaban salah ngurangin 1, nyawanya nambah lagi 1 tiap 30 menit.</p>
-<div class="pricegrid" id="priceGrid2"></div>
-<div class="panel" style="margin-top:34px">
-<h2 style="font-size:24px">Sudah bayar? Masukin kode aktivasinya di sini</h2>
-<p style="color:var(--mut)">Kodenya dikasih admin lewat WhatsApp setelah bukti bayarmu diterima.</p>
-<label>Kode aktivasi</label><input id="actCode" placeholder="Contoh AN-BUL-XXXXXX" style="text-transform:uppercase">
-<div id="actMsg"></div>
-<button class="btn" style="width:100%;margin-top:18px" onclick="activate()">AKTIFKAN PAKETKU</button>
-</div>
-</div></section></div>
+<div class="view" id="view-pricing"><section><div class="wrap" id="pricingPanel"></div></section></div>
 <div class="view" id="view-checkout"><section><div class="wrap"><div class="panel" id="checkoutPanel"></div></div></section></div>
 </main>
 <footer><div class="wrap">
@@ -339,7 +328,7 @@ function levelOf(xp){return Math.floor(xp/300)+1}
 function bossHp(m){if(!m)return 30;const done=Object.keys(m.done||{}).length;return Math.max(0,30-done)}
 function renderHud(){
  const m=me();const hud=document.getElementById("hud");const link=document.getElementById("authLink");
- if(!m){hud.innerHTML="";link.textContent="Masuk";renderHero(30);renderMap();return}
+ if(!m){hud.innerHTML="";link.textContent="Masuk";renderHero(30);renderMap();renderPrices();return}
  const plan=planOf(m);
  if(refillHearts(m))saveMe(m);
  hud.innerHTML=
@@ -351,7 +340,7 @@ function renderHud(){
   '<span class="chip gold">🪙 '+(m.coins||0)+'</span>'+
   '<span class="chip green">'+plan.name+'</span>';
  link.textContent="Halo, "+m.name.split(" ")[0]+" · Keluar";
- renderHero(bossHp(m));renderMap();
+ renderHero(bossHp(m));renderMap();renderPrices();
 }
 function authNav(){const m=me();if(m){localStorage.removeItem(LS_SESSION);toast("Sampai ketemu lagi. Progresmu aman kesimpan.");show("home")}else show("auth")}
 function pixelScene(){
@@ -423,15 +412,78 @@ function renderMap(){
  }
  wrap.innerHTML=html;
 }
-function renderPrices(){
- const html=Object.values(PLANS).map(p=>
+function planUntilText(m){
+ if(!m||!m.planUntil)return "";
+ return new Date(m.planUntil).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+}
+function benefitListHtml(plan){
+ return "<ul style=\"text-align:left;max-width:520px;margin:14px auto\">"+plan.feats.map(f=>"<li>"+f+"</li>").join("")+"</ul>";
+}
+function paketkuHtml(m){
+ const plan=planOf(m);
+ let html='<div class="panel" style="text-align:center"><div class="win"><div class="big">👑</div>'+
+ '<h2 style="text-align:center">Paketmu lagi aktif</h2>'+
+ '<p style="color:var(--mut)">Kamu pakai paket <b>'+plan.name+'</b> sampai <b>'+planUntilText(m)+'</b>. Benefitnya langsung kepakai di dalam tiap level, jadi kamu tinggal main aja.</p></div>'+
+ benefitListHtml(plan)+
+ '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px">'+
+ '<button class="btn" onclick="goMap()">LANJUT MAIN</button>';
+ if(plan.id==="bulanan"){
+  html+='<button class="btn ghost" onclick="choosePlan(\'tahunan\')">NAIK KE TAHUNAN PROMO '+rp(PLANS.tahunan.price)+'</button>';
+ }
+ html+='</div>';
+ if(plan.id==="bulanan"){
+  html+='<p class="note" style="margin-top:14px">Naik Tahunan itu pilihan aja, bukan wajib. Benefit tambahannya laporan kelemahan per topik dari riwayat jawabanmu.</p>';
+ }
+ html+='</div>';
+ return html;
+}
+function activationPanelHtml(){
+ return '<div class="panel" style="margin-top:34px">'+
+ '<h2 style="font-size:24px">Sudah bayar? Masukin kode aktivasinya di sini</h2>'+
+ '<p style="color:var(--mut)">Kodenya dikasih admin lewat WhatsApp setelah bukti bayarmu diterima.</p>'+
+ '<label>Kode aktivasi</label><input id="actCode" placeholder="Contoh AN-BUL-XXXXXX" style="text-transform:uppercase">'+
+ '<div id="actMsg"></div>'+
+ '<button class="btn" style="width:100%;margin-top:18px" onclick="activate()">AKTIFKAN PAKETKU</button></div>';
+}
+function priceCardsHtml(){
+ return Object.values(PLANS).map(p=>
   '<div class="plan'+(p.pop?" pop":"")+'">'+(p.tag?'<div class="tag">'+p.tag+'</div>':"")+
   '<h3>'+p.name+'</h3>'+(p.normalPrice?'<div class="strike">'+rp(p.normalPrice)+'</div>':"")+'<div class="amt">'+(p.price===0?"Rp0":rp(p.price))+'</div>'+(p.promo?'<span class="promo">'+p.promo+'</span>':"")+'<div class="per">'+p.per+'</div><ul>'+
   p.feats.map(f=>"<li>"+f+"</li>").join("")+'</ul>'+
   '<button class="btn'+(p.pop?"":" ghost")+'" onclick="choosePlan(\''+p.id+'\')">'+p.cta+'</button></div>'
  ).join("");
- document.getElementById("priceGrid").innerHTML=html;
- document.getElementById("priceGrid2").innerHTML=html;
+}
+function renderPrices(){
+ const m=me();
+ const nav=document.getElementById("priceNav");
+ const grid=document.getElementById("priceGrid");
+ const title=document.getElementById("homePriceTitle");
+ const lead=document.getElementById("homePriceLead");
+ if(isPaid(m)){
+  if(nav)nav.textContent="Paketku";
+  if(title)title.textContent="Paketmu lagi aktif";
+  if(lead)lead.textContent="Nggak usah pilih paket lagi. Benefit paketmu sudah aktif dan langsung kepakai di dalam tiap level.";
+  if(grid){grid.className="";grid.innerHTML=paketkuHtml(m)}
+ }else{
+  if(nav)nav.textContent="Harga";
+  if(title)title.textContent="Harganya ramah kantong mahasiswa";
+  if(lead)lead.textContent="Mulai gratis dulu aja. Lanjut bayar kalau kamu ngerasa ini ngebantu. Yang gratis punya 5 nyawa, nambah 1 tiap 30 menit. Yang berbayar nyawanya tidak terbatas.";
+  if(grid){grid.className="pricegrid";grid.innerHTML=priceCardsHtml()}
+ }
+}
+function renderPricing(){
+ const el=document.getElementById("pricingPanel");
+ if(!el)return;
+ const m=me();
+ if(isPaid(m)){
+  const plan=planOf(m);
+  el.innerHTML='<h2>Paketku</h2><p class="lead">Paketmu sudah aktif, jadi nggak ada pilihan paket lagi di sini. Benefitnya kamu pakai langsung di dalam level.</p>'+
+   paketkuHtml(m)+(plan.id==="bulanan"?activationPanelHtml():"");
+  return;
+ }
+ el.innerHTML='<h2>Pilih paket yang cocok buat kamu</h2>'+
+ '<p class="lead">Semua pemain baru gratis 7 level pertama. Paket berbayar buka semua level, pembahasan pola kesalahan yang muncul tiap kamu jawab, template Excel yang bisa diunduh di tiap case, dan nyawa tidak terbatas. Paket Tahunan dapat laporan kelemahan per topik dari riwayat jawabanmu sendiri. Yang gratis punya 5 nyawa, jawaban salah ngurangin 1, nyawanya nambah lagi 1 tiap 30 menit.</p>'+
+ '<div class="pricegrid">'+priceCardsHtml()+'</div>'+activationPanelHtml();
 }
 let onboard={step:0,goal:"",level:"",target:""};
 const QUESTIONS=[
@@ -588,7 +640,7 @@ function patternHtml(day,wrongKeys,showValues){
  return '<div class="pattern"><h4>🔍 Pembahasan pola kesalahanmu</h4><p>Ini pola topik yang tadi belum pas, khusus paket berbayar.</p><ul>'+items.join("")+'</ul></div>';
 }
 function lockedPatternHtml(){
- return '<div class="lockbox">🔒 <b>Pembahasan pola kesalahan</b> ada di paket berbayar. Di sana kamu lihat topik mana yang belum pas, misalnya uang muka, perlengkapan, atau rekonsiliasi, lengkap sama cara hitungnya pakai angka case ini. <a href="#" onclick="show(\'pricing\');return false">Lihat paketnya</a></div>';
+ return '<div class="lockbox">🔒 <b>Pembahasan pola kesalahan</b> ada di paket berbayar. Di sana kamu lihat topik mana yang belum pas, misalnya uang muka, perlengkapan, atau rekonsiliasi, lengkap sama cara hitungnya pakai angka case ini. <a href="#" onclick="renderPricing();show(\'pricing\');return false">Lihat paketnya</a></div>';
 }
 function xmlEsc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function sheetXml(name,rows){
@@ -625,7 +677,37 @@ function downloadTemplate(day){
 function templateBoxHtml(day){
  const m=me();
  if(isPaid(m))return '<div class="lockbox" style="border-style:solid;border-color:var(--green);color:var(--ink)">📗 <b>Template Excel Level '+day+'</b> siap diunduh. Isinya sheet Soal, Jurnal Umum, Jurnal Penyesuaian, Neraca Akhir, dan Rekonsiliasi, tanpa kunci jawaban.<div style="margin-top:12px"><button class="btn small" onclick="downloadTemplate('+day+')">UNDUH TEMPLATE EXCEL</button></div></div>';
- return '<div class="lockbox">🔒 <b>Template Excel tiap case</b> khusus paket berbayar. Isinya sheet Soal, Jurnal Umum, Jurnal Penyesuaian, Neraca Akhir, dan Rekonsiliasi buat case level ini. <a href="#" onclick="show(\'pricing\');return false">Lihat paketnya</a></div>';
+ return '<div class="lockbox">🔒 <b>Template Excel tiap case</b> khusus paket berbayar. Isinya sheet Soal, Jurnal Umum, Jurnal Penyesuaian, Neraca Akhir, dan Rekonsiliasi buat case level ini. <a href="#" onclick="renderPricing();show(\'pricing\');return false">Lihat paketnya</a></div>';
+}
+function weaknessBoxHtml(){
+ const m=me();
+ const plan=planOf(m);
+ if(plan.id==="tahunan"){
+  const history=(m&&m.history)||[];
+  if(!history.length){
+   return '<div class="lockbox" style="border-style:solid;border-color:var(--green);color:var(--ink)">📊 <b>Ringkasan kelemahanmu</b> aktif dari paket Tahunan. Kirim jawaban pertamamu di level ini, habis itu ringkasannya langsung kebentuk dari riwayatmu sendiri.</div>';
+  }
+  const agg={};
+  history.forEach(h=>{
+   const c=caseOf(h.day);
+   Object.keys(h.fields||{}).forEach(k=>{
+    const topic=topicOf(k,c.topic);
+    agg[topic]=agg[topic]||{topic:topic,total:0,correct:0};
+    agg[topic].total++;
+    if(h.fields[k])agg[topic].correct++;
+   });
+  });
+  const rows=Object.values(agg).map(r=>Object.assign(r,{pct:r.total?Math.round(r.correct/r.total*100):0})).sort((a,b)=>a.pct-b.pct||b.total-a.total);
+  const top=rows.slice(0,3);
+  return '<div class="lockbox" style="border-style:solid;border-color:var(--green);color:var(--ink)">📊 <b>Ringkasan kelemahanmu</b> dari paket Tahunan, dibuat dari '+history.length+' kali kamu kirim jawaban.'+
+   '<ul style="margin:10px 0 4px 20px">'+top.map(r=>'<li>'+r.topic+', '+r.pct+' persen betul dari '+r.total+' angka kunci</li>').join("")+'</ul>'+
+   '<div style="margin-top:12px"><button class="btn small" onclick="show(\'report\');renderReport()">LIHAT LAPORAN LENGKAP</button></div></div>';
+ }
+ if(plan.id==="bulanan"){
+  return '<div class="lockbox">🔒 <b>Laporan kelemahan per topik</b> itu benefit paket Tahunan. Di sana kamu lihat topik yang paling sering salah dari riwayat jawabanmu sendiri, lengkap sama rekomendasi level yang enak diulang.'+
+   '<div style="margin-top:12px"><button class="btn small" onclick="choosePlan(\'tahunan\')">NAIK KE TAHUNAN PROMO '+rp(PLANS.tahunan.price)+'</button></div></div>';
+ }
+ return '<div class="lockbox">🔒 <b>Benefit paket berbayar di level ini</b> ada pembahasan pola kesalahan tiap kamu jawab dan template Excel yang bisa diunduh. Paket Tahunan dapat tambahan laporan kelemahan per topik dari riwayat jawabanmu. <a href="#" onclick="renderPricing();show(\'pricing\');return false">Lihat paketnya</a></div>';
 }
 function renderReport(){
  const el=document.getElementById("reportPanel");
@@ -640,8 +722,8 @@ function renderReport(){
   '<p style="color:var(--mut);max-width:520px;margin:10px auto 18px">Ini benefit paket Tahunan. Laporannya dibuat dari riwayat jawaban akunmu sendiri, jadi isinya beneran pola salahmu, bukan contoh karangan.</p></div>'+
   '<div class="lockbox">🔒 Di laporan Tahunan kamu bisa lihat topik yang paling sering salah, persen betul per topik, dan rekomendasi level mana yang enak diulang dulu. Topiknya misalnya uang muka, perlengkapan, sewa, penyusutan, gaji terutang, dan rekonsiliasi.</div>'+
   '<p style="color:var(--mut);margin:16px 0">Paketmu sekarang '+plan.name+'. Tahunan lagi promo '+rp(PLANS.tahunan.price)+' dari harga normal '+rp(PLANS.tahunan.normalPrice)+'.</p>'+
-  '<button class="btn" onclick="choosePlan(\'tahunan\')">PILIH TAHUNAN PROMO</button> '+
-  '<button class="btn ghost" onclick="show(\'pricing\')">LIHAT SEMUA PAKET</button>';
+  '<button class="btn" onclick="choosePlan(\'tahunan\')">'+(plan.id==="bulanan"?"NAIK KE TAHUNAN PROMO":"PILIH TAHUNAN PROMO")+'</button>'+
+  (plan.id==="bulanan"?"":' <button class="btn ghost" onclick="renderPricing();show(\'pricing\')">LIHAT SEMUA PAKET</button>');
   return;
  }
  const history=m.history||[];
@@ -695,7 +777,7 @@ function renderLocked(day,plan,lock,next){
  '<p class="pix" style="color:var(--gold);font-size:12px;margin:10px 0">LEVEL '+day+' MASIH TERKUNCI</p>'+
  '<h2 style="text-align:center">Level ini nunggu paketmu</h2>'+
  '<p style="color:var(--mut);max-width:460px;margin:10px auto 22px">Paket '+plan.name+' bisa main 7 level pertama. Kalau naik ke Bulanan, semua level kebuka sampai Level 30 dan lawan boss. Levelnya tetap kebuka berurutan, ya.</p>'+
- '<button class="btn" onclick="show(\'pricing\')">LIHAT PAKETNYA</button> '+
+ '<button class="btn" onclick="renderPricing();show(\'pricing\')">LIHAT PAKETNYA</button> '+
  '<button class="btn ghost" onclick="goMap()">BALIK KE PETA</button></div>';
 }
 function renderLesson(day){
@@ -710,7 +792,7 @@ function renderLesson(day){
  '<div class="scene" style="margin:0 0 18px"><div class="stars"></div>'+
  '<div class="bossbar"><span class="pix">RAJA NERACA</span><div class="segs" id="lessonSegs"></div><span class="hp" id="lessonHp"></span></div>'+
  '<div class="stage" id="lessonStage"></div><div class="slashline" id="lessonSlash"></div><div class="dmg" id="lessonDmg">-1</div></div>'+
- '<div class="casebox">'+c.body+'</div>'+templateBoxHtml(day)+
+ '<div class="casebox">'+c.body+'</div>'+templateBoxHtml(day)+weaknessBoxHtml()+
  '<h3 style="margin-bottom:12px">Isi angka kuncinya di sini</h3>'+
  '<p class="note" style="margin-bottom:14px">Tulis angkanya aja, tanpa titik dan tanpa koma. Contohnya 28500000.</p>'+
  c.fields.map(f=>'<div class="field"><label>'+f[1]+'</label><input id="f_'+f[0]+'" inputmode="numeric" placeholder="0" value="'+((m.answers&&m.answers[day]&&m.answers[day][f[0]])||"")+'"></div>').join("")+
@@ -743,7 +825,7 @@ function updateHeartGate(){
  btn.textContent="❤️ NYAWA HABIS, TUNGGU "+fmtCountdown(nextHeartIn(m));
  gate.innerHTML='<div class="feedback bad" style="display:block;margin-bottom:14px">❤️ <b>Nyawamu lagi habis.</b> Santai, kamu tetap bisa baca case, lihat peta, dan baca pembahasan. Jawaban bisa dikirim lagi setelah nyawa berikutnya keisi dalam <b>'+fmtCountdown(nextHeartIn(m))+'</b>. Nyawa nambah 1 tiap 30 menit.'+
  '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">'+
- '<button class="btn small" onclick="show(\'pricing\')">NAIK PAKET, NYAWA TIDAK TERBATAS</button>'+
+ '<button class="btn small" onclick="renderPricing();show(\'pricing\')">NAIK PAKET, NYAWA TIDAK TERBATAS</button>'+
  '<button class="btn small ghost" onclick="goMap()">BALIK KE PETA</button></div></div>';
 }
 function tickHearts(){
@@ -846,6 +928,9 @@ function activationCode(email,planId){
 }
 function choosePlan(planId){
  const m=me();
+ const current=planOf(m);
+ if(current.id==="tahunan"){toast("Paket Tahunanmu lagi aktif. Benefitnya sudah kepakai di dalam level, tinggal main aja.");renderPricing();show("pricing");return}
+ if(current.id==="bulanan"&&planId!=="tahunan"){toast("Paket Bulananmu lagi aktif. Kalau mau naik, pilihannya Tahunan aja.");renderPricing();show("pricing");return}
  if(planId==="gratis"){if(m){toast("Paket gratismu sudah aktif. Yuk, lanjut main.");goMap()}else startFlow();return}
  if(!m){toast("Bikin akun gratis dulu, yuk. Habis itu baru pilih paket berbayar.");startFlow();return}
  checkout={plan:planId,method:"dana"};
@@ -862,7 +947,7 @@ function renderCheckout(){
  ];
  const waText="Halo admin Arena Neraca, aku sudah bayar paket "+p.name+".\nNama: "+m.name+"\nEmail: "+m.email+"\nPaket: "+p.name+"\nJumlah transfer: "+rp(total)+"\nKode unik: "+code+"\nMetode: "+checkout.method.toUpperCase()+"\nIni bukti bayarku, mohon kode aktivasinya. Makasih banyak.";
  document.getElementById("checkoutPanel").innerHTML=
- '<button class="btn small ghost" onclick="show(\'pricing\')">← Balik ke harga</button>'+
+ '<button class="btn small ghost" onclick="renderPricing();show(\'pricing\')">← '+(isPaid(m)?"Balik ke Paketku":"Balik ke harga")+'</button>'+
  '<h2 style="margin-top:18px">Bayar paket '+p.name+'</h2>'+
  '<p style="color:var(--mut)">Bayar ke nomor di bawah, terus konfirmasi lewat WhatsApp. Setelah bukti bayarmu diterima, admin aktifin paketmu.</p>'+
  '<h3 style="margin:20px 0 10px">1. Pilih cara bayarnya</h3>'+
@@ -879,7 +964,7 @@ function renderCheckout(){
  '<h3 style="margin:20px 0 10px">4. Konfirmasi lewat WhatsApp</h3>'+
  '<p style="color:var(--mut);margin-bottom:14px">Tombol ini buka WhatsApp admin, pesannya sudah keisi nama, email, paket, jumlah, dan kode unikmu. Tinggal lampirin bukti bayarnya di sana.</p>'+
  '<a class="btn" style="width:100%;text-align:center" target="_blank" rel="noopener" href="https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(waText)+'">💬 KONFIRMASI LEWAT WHATSAPP</a>'+
- '<p class="note" style="text-align:center;margin-top:16px">Sudah dapat kode aktivasi dari admin? <a href="#" onclick="show(\'pricing\');return false">Aktifin di halaman harga</a></p>';
+ '<p class="note" style="text-align:center;margin-top:16px">Sudah dapat kode aktivasi dari admin? <a href="#" onclick="renderPricing();show(\'pricing\');return false">'+(isPaid(m)?"Aktifin di Paketku":"Aktifin di halaman harga")+'</a></p>';
 }
 function pickMethod(id){checkout.method=id;renderCheckout()}
 async function copyText(text,msg){
@@ -892,6 +977,7 @@ async function copyText(text,msg){
 function activate(){
  const m=me();const msg=document.getElementById("actMsg");
  if(!m){msg.innerHTML='<div class="err">Masuk atau bikin akun dulu, yuk. Habis itu baru masukin kode aktivasinya.</div>';return}
+ if(planOf(m).id==="tahunan"){msg.innerHTML='<div class="ok">Paket Tahunanmu lagi aktif sampai '+planUntilText(m)+'. Nggak perlu aktivasi lagi, benefitnya sudah kepakai di dalam level.</div>';return}
  const code=document.getElementById("actCode").value.trim().toUpperCase();
  let matched=null;
  ["bulanan","tahunan"].forEach(pid=>{if(code===activationCode(m.email,pid))matched=pid});
@@ -901,9 +987,10 @@ function activate(){
  m.plan=matched;m.planUntil=until.toISOString();saveMe(m);
  msg.innerHTML='<div class="ok">🎉 Paket '+p.name+' sudah aktif sampai '+until.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+'. Sekarang semua level kebuka sampai Level '+p.openUntil+'. Levelnya tetap kebuka berurutan dan nyawamu tidak terbatas. Yuk, lanjut main.</div>';
  toast("Paket "+p.name+" sudah aktif. Beresin levelnya berurutan, ya.");
- renderHud();
+ renderHud();renderPricing();
 }
 renderPrices();
+renderPricing();
 renderHud();
 </script>
 </body>
