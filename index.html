@@ -248,7 +248,7 @@ body.logged-in #salesHero,body.logged-in #salesSteps,body.logged-in #salesTopics
 <div class="faq">
 <details><summary>Awalnya beneran gratis?</summary><p>Beneran. 7 level pertama bisa kamu mainin tanpa bayar apa apa, tanpa batas hari. Bikin akun aja biar progresmu kesimpan.</p></details>
 <details><summary>Kalau mau lanjut berbayar, bayarnya gimana?</summary><p>Pilih paketnya, bayar lewat Dana, GoPay, atau QRIS ke nomor yang muncul. Terus kirim bukti bayar lewat tombol WhatsApp, pesannya sudah keisi otomatis. Nanti admin aktifin paketmu dan kasih kode aktivasi.</p></details>
-<details><summary>Progresku kesimpan di mana?</summary><p>Untuk sekarang akun dan progresmu kesimpan di perangkat yang kamu pakai. Akun yang bisa dibuka di semua perangkat lagi disiapin.</p></details>
+<details><summary>Progresku kesimpan di mana?</summary><p>Akun dan progresmu kesimpan aman di server. Kamu bisa masuk dari HP atau laptop lain dan lanjut dari level terakhir. Emailmu juga kami verifikasi dulu biar nggak ada typo yang bikin akunmu nyangkut.</p></details>
 <details><summary>Aku sudah lumayan bisa, masih cocok nggak?</summary><p>Masih cocok. Case-nya naik pelan pelan dari dasar ke campuran yang lebih seru, sampai lawan boss di Level 30. Level baru ditambah berkala dan levelnya tetap kebuka berurutan biar alurnya enak.</p></details>
 </div></div></section>
 <section id="salesFinal" style="text-align:center;background:var(--bg2)"><div class="wrap">
@@ -266,11 +266,12 @@ body.logged-in #salesHero,body.logged-in #salesSteps,body.logged-in #salesTopics
 <div id="loginErr"></div>
 <button class="btn" style="width:100%;margin-top:20px" onclick="doLogin()">MASUK, LANJUT MAIN</button>
 <p class="note" style="text-align:center;margin-top:16px">Belum punya akun? <a href="#" onclick="startFlow();return false">Mulai gratis</a></p>
+<p class="note" style="text-align:center;margin-top:10px">Email aktivasinya belum sampai? <a href="#" onclick="resendActivation();return false">Kirim ulang</a> &middot; Lupa kata sandi? <a href="#" onclick="forgotPassword();return false">Atur ulang lewat email</a></p>
 </div></div></section></div>
 <div class="view" id="view-lesson"><section><div class="wrap"><div class="panel" id="lessonPanel" style="max-width:760px"></div></div></section></div>
 <div class="view" id="view-board"><section><div class="wrap">
 <h2>Papan peringkat</h2>
-<p class="lead">Ini peringkat pemain yang kesimpan di perangkat ini, dari XP paling tinggi.</p>
+<p class="lead">Ini peringkat semua pemain Arena Neraca, dari XP paling tinggi.</p>
 <div class="board" id="boardList"></div>
 </div></section></div>
 <div class="view" id="view-report"><section><div class="wrap"><div class="panel" id="reportPanel" style="max-width:760px"></div></div></section></div>
@@ -280,9 +281,10 @@ body.logged-in #salesHero,body.logged-in #salesSteps,body.logged-in #salesTopics
 <footer><div class="wrap">
 <p class="pix" style="font-size:12px;color:var(--gold);margin-bottom:10px">ARENA NERACA</p>
 <p>Belajar akuntansi sambil main. Satu case per level, tumbangin boss di Level 30.</p>
-<p style="margin-top:8px" id="footerNote">Akun dan progresmu kesimpan di perangkat ini.</p>
+<p style="margin-top:8px" id="footerNote">Akun dan progresmu kesimpan aman di server dan bisa dibuka di perangkat lain.</p>
 </div></footer>
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
 const PAY_NUMBER="082286113009";
@@ -293,17 +295,76 @@ const PLANS={
  tahunan:{id:"tahunan",name:"Tahunan",price:100000,normalPrice:120000,promo:"Promo, hemat Rp20.000 dari harga normal 12 kali Bulanan",per:"setahun, lagi promo",days:365,openUntil:30,feats:["Semua isi paket Bulanan","Laporan kelemahan per topik dari riwayatmu","Level baru yang ditambah berkala ikut kebuka","Jatuhnya paling murah per bulan","Nyawa tidak terbatas"],cta:"PILIH TAHUNAN"}
 };
 const LS_USERS="arenaneraca_v3_users";
-const LS_SESSION="arenaneraca_v3_session";
+const SUPABASE_URL="https://xthozaqmmxjabwbcaqyi.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_Ub0lhvxgLBmmJBC46L5JlQ_RBRRkEqN";
+const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
+let currentUser=null;
+let authReady=false;
+let syncTimer=null;
 function loadUsers(){try{return JSON.parse(localStorage.getItem(LS_USERS)||"{}")}catch(e){return{}}}
-function saveUsers(u){localStorage.setItem(LS_USERS,JSON.stringify(u))}
-function me(){const e=localStorage.getItem(LS_SESSION);if(!e)return null;const u=loadUsers();return u[e]?Object.assign({email:e},u[e]):null}
-function saveMe(m){const u=loadUsers();const email=m.email;const copy=Object.assign({},m);delete copy.email;u[email]=copy;saveUsers(u)}
+function me(){return currentUser}
+function profileToMe(row,user){
+ return {id:row.id,email:row.email||(user&&user.email)||"",name:row.name||"Pemain",goal:row.goal||"",level:row.level||"",target:row.target||"",
+  xp:row.xp||0,coins:row.coins||0,hearts:row.hearts==null?5:row.hearts,heartsAt:row.hearts_at||null,streak:row.streak||0,lastDay:row.last_day||"",
+  done:row.done||{},answers:row.answers||{},history:row.history||[],plan:row.plan||"gratis",planUntil:row.plan_until||""};
+}
+function saveMe(m){
+ currentUser=m;
+ if(!sb||!m||!m.id)return;
+ clearTimeout(syncTimer);
+ syncTimer=setTimeout(async()=>{
+  const payload={name:m.name,goal:m.goal||"",level:m.level||"",target:m.target||"",xp:m.xp||0,coins:m.coins||0,
+   hearts:m.hearts==null?5:m.hearts,hearts_at:m.heartsAt||null,streak:m.streak||0,last_day:m.lastDay||"",
+   done:m.done||{},answers:m.answers||{},history:m.history||[],updated_at:new Date().toISOString()};
+  const res=await sb.from("profiles").update(payload).eq("id",m.id);
+  if(res.error)console.warn("Arena Neraca sync gagal",res.error.message);
+ },500);
+}
+async function loadProfile(user){
+ if(!sb||!user){currentUser=null;authReady=true;renderHud();return null}
+ let res=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
+ if(res.error){console.warn("Arena Neraca profil gagal dimuat",res.error.message);currentUser=null;authReady=true;renderHud();return null}
+ if(!res.data){
+  const meta=user.user_metadata||{};
+  const ins=await sb.from("profiles").insert({id:user.id,email:(user.email||"").toLowerCase(),name:meta.name||"Pemain",goal:meta.goal||"",level:meta.level||"",target:meta.target||""}).select("*").single();
+  if(ins.error){console.warn("Arena Neraca profil gagal dibuat",ins.error.message);currentUser=null;authReady=true;renderHud();return null}
+  res=ins;
+ }
+ currentUser=profileToMe(res.data,user);
+ authReady=true;
+ const local=loadUsers()[(currentUser.email||"").toLowerCase()];
+ const fresh=(currentUser.xp||0)===0&&Object.keys(currentUser.done||{}).length===0;
+ if(local&&fresh&&((local.xp||0)>0||Object.keys(local.done||{}).length>0)){
+  currentUser.xp=local.xp||0;currentUser.coins=local.coins||0;currentUser.hearts=local.hearts==null?5:local.hearts;
+  currentUser.heartsAt=local.heartsAt||null;currentUser.streak=local.streak||0;currentUser.lastDay=local.lastDay||"";
+  currentUser.done=local.done||{};currentUser.answers=local.answers||{};currentUser.history=local.history||[];
+  saveMe(currentUser);
+  setTimeout(()=>toast("Progres lamamu di perangkat ini sudah dipindah ke akun server. Selamat datang lagi, "+currentUser.name.split(" ")[0]+"!"),600);
+ }
+ renderHud();
+ return currentUser;
+}
+async function initAuth(){
+ if(!sb){authReady=true;renderHud();return}
+ const cameFromEmail=location.hash.indexOf("access_token=")>=0||location.hash.indexOf("type=signup")>=0||location.search.indexOf("code=")>=0;
+ sb.auth.onAuthStateChange(async(event,session)=>{
+  if(event==="SIGNED_OUT"){currentUser=null;authReady=true;renderHud();return}
+  if(session&&session.user&&(!currentUser||currentUser.id!==session.user.id)){
+   await loadProfile(session.user);
+   if(cameFromEmail&&currentUser){show("home");toast("Emailmu sudah aktif. Selamat datang di Arena Neraca, "+currentUser.name.split(" ")[0]+"! Gratis 7 level pertamamu sudah kebuka.")}
+  }
+ });
+ const got=await sb.auth.getSession();
+ if(got.data&&got.data.session&&got.data.session.user){
+  if(!currentUser)await loadProfile(got.data.session.user);
+ }else{currentUser=null;authReady=true;renderHud()}
+ if(cameFromEmail&&history.replaceState)history.replaceState(null,"",location.pathname);
+}
 function rp(n){return "Rp"+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,".")}
 function today(){return new Date().toISOString().slice(0,10)}
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)}
 function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));document.getElementById("view-"+id).classList.add("on");window.scrollTo({top:0,behavior:"smooth"});renderHud()}
 function goMap(){show("home");setTimeout(()=>{document.getElementById("pathwrap").scrollIntoView({behavior:"smooth",block:"center"})},80)}
-async function hashPass(p){const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("arenaneraca|"+p));return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("")}
 function planOf(m){
  if(!m)return PLANS.gratis;
  if(m.plan&&m.plan!=="gratis"&&m.planUntil&&new Date(m.planUntil)>new Date())return PLANS[m.plan];
@@ -360,7 +421,7 @@ function renderHome(){
   dash.style.display="none";dash.innerHTML="";
   sales.forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=""});
   if(priceSec)priceSec.style.display="";
-  if(foot)foot.textContent="Akun dan progresmu kesimpan di perangkat ini.";
+  if(foot)foot.textContent="Akun dan progresmu kesimpan aman di server dan bisa dibuka di perangkat lain.";
   return;
  }
  document.body.classList.add("logged-in");
@@ -395,7 +456,7 @@ function renderHome(){
   upsell='<div class="dashcard" style="text-align:center"><h3>Level gratisnya dikit lagi habis</h3><p style="color:var(--mut)">Kamu sudah sampai Level '+next+' dari 7 level gratis. Kalau mau lanjut semua level, paket Bulanan cuma '+rp(PLANS.bulanan.price)+' dan nyawamu jadi tidak terbatas.</p><button class="btn small" style="margin-top:14px" onclick="renderPricing();show(\'pricing\')">LIHAT PAKETNYA</button></div>';
  }
  const until=paid&&planUntilText(m)?' sampai '+planUntilText(m):"";
- if(foot)foot.textContent=paid?("Paket "+plan.name+" kamu aktif"+until+". Progresmu kesimpan di perangkat ini."):"Progresmu kesimpan di perangkat ini.";
+ if(foot)foot.textContent=paid?("Paket "+plan.name+" kamu aktif"+until+". Progresmu kesimpan aman di akunmu."):"Progresmu kesimpan aman di akunmu dan bisa dibuka di perangkat lain.";
  dash.innerHTML='<div class="dash"><div class="wrap">'+
  '<div class="badge">Paket '+plan.name+' lagi aktif'+until+'</div>'+
  '<h1>Halo, '+first+'. <span class="hl">Yuk lanjut main.</span></h1>'+
@@ -432,7 +493,7 @@ function renderHud(){
  link.textContent="Halo, "+m.name.split(" ")[0]+" · Keluar";
  renderHero(bossHp(m));renderMap();renderPrices();renderHome();
 }
-function authNav(){const m=me();if(m){localStorage.removeItem(LS_SESSION);toast("Sampai ketemu lagi. Progresmu aman kesimpan.");show("home")}else show("auth")}
+async function authNav(){const m=me();if(m){if(sb)await sb.auth.signOut();currentUser=null;renderHud();toast("Sampai ketemu lagi. Progresmu aman kesimpan di akunmu.");show("home")}else show("auth")}
 function pixelScene(){
  const R=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
  let s='<svg class="pixel" viewBox="0 0 720 300" role="img" aria-label="Ksatria pixel melawan Raja Neraca di gerbang kastil">';
@@ -594,12 +655,12 @@ function renderOnboard(){
  }else{
   p.innerHTML='<div class="progress"><i style="width:100%"></i></div>'+
   '<p class="pix" style="color:var(--gold);font-size:11px;margin-bottom:10px">LANGKAH TERAKHIR</p>'+
-  '<h2>Bikin akun dulu, yuk</h2><p style="color:var(--mut)">Gratis 7 level pertama langsung aktif, tanpa batas hari. Untuk sekarang akunmu kesimpan di perangkat ini, akun server lagi disiapin.</p>'+
+  '<h2>Bikin akun dulu, yuk</h2><p style="color:var(--mut)">Gratis 7 level pertama tanpa batas hari. Habis daftar, kami kirim email aktivasi ke alamatmu. Klik tautan di email itu buat aktifin akun, sekalian biar yakin emailmu nggak typo.</p>'+
   '<label>Nama panggilan</label><input id="regName" placeholder="Namamu" autocomplete="name">'+
   '<label>Email</label><input id="regEmail" type="email" placeholder="nama@email.com" autocomplete="email">'+
   '<label>Kata sandi</label><input id="regPass" type="password" placeholder="Minimal 6 karakter" autocomplete="new-password">'+
   '<div id="regErr"></div>'+
-  '<button class="btn" style="width:100%;margin-top:20px" onclick="doRegister()">BIKIN AKUN, LANGSUNG MAIN</button>'+
+  '<button class="btn" style="width:100%;margin-top:20px" onclick="doRegister()">BIKIN AKUN, KIRIM EMAIL AKTIVASI</button>'+
   '<p class="note" style="text-align:center;margin-top:14px">Sudah punya akun? <a href="#" onclick="show(\'auth\');return false">Masuk aja di sini</a></p>';
  }
 }
@@ -613,23 +674,55 @@ async function doRegister(){
  if(name.length<2)return fail("Isi nama panggilanmu dulu, ya.");
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return fail("Emailnya kayaknya belum pas. Cek lagi, ya.");
  if(pass.length<6)return fail("Kata sandinya minimal 6 karakter, ya.");
- const users=loadUsers();
- if(users[email])return fail("Email ini sudah terdaftar di perangkat ini. Masuk aja langsung.");
- users[email]={name:name,passHash:await hashPass(pass),goal:onboard.goal,level:onboard.level,target:onboard.target,
-  xp:0,coins:0,hearts:5,heartsAt:null,streak:0,lastDay:"",done:{},answers:{},history:[],plan:"gratis",planUntil:"",createdAt:today()};
- saveUsers(users);localStorage.setItem(LS_SESSION,email);
- toast("Halo, selamat datang "+name.split(" ")[0]+"! Gratis 7 level pertamamu sudah aktif. Yuk main.");
- show("home");
+ if(!sb)return fail("Koneksi akun lagi bermasalah. Coba muat ulang halamannya, ya.");
+ err.innerHTML='<div class="ok">Sebentar, akunmu lagi dibuat dan email aktivasinya dikirim.</div>';
+ const res=await sb.auth.signUp({email:email,password:pass,options:{emailRedirectTo:location.origin+location.pathname,data:{name:name,goal:onboard.goal,level:onboard.level,target:onboard.target}}});
+ if(res.error){
+  const msg=String(res.error.message||"");
+  if(/already|registered|exists/i.test(msg))return fail("Email ini sudah terdaftar. Masuk aja langsung, atau kirim ulang email aktivasinya dari halaman masuk.");
+  return fail("Akunnya belum bisa dibuat. "+msg);
+ }
+ if(res.data&&res.data.session&&res.data.user){
+  await loadProfile(res.data.user);
+  toast("Halo, selamat datang "+name.split(" ")[0]+"! Gratis 7 level pertamamu sudah aktif. Yuk main.");
+  show("home");
+  return;
+ }
+ err.innerHTML='<div class="ok">📧 <b>Email aktivasi sudah dikirim ke '+email+'.</b><br>Buka kotak masukmu, klik tautan aktivasinya, habis itu kamu langsung masuk ke arena. Kalau belum kelihatan, cek folder spam atau promosi, ya. Cek juga ejaan emailmu, ini gunanya aktivasi biar typo langsung ketahuan.</div>';
+ toast("Email aktivasi terkirim ke "+email+". Cek kotak masukmu, ya.");
 }
 async function doLogin(){
  const email=document.getElementById("loginEmail").value.trim().toLowerCase();
  const pass=document.getElementById("loginPass").value;
  const err=document.getElementById("loginErr");
- const users=loadUsers();const u=users[email];
- if(!u||u.passHash!==await hashPass(pass)){err.innerHTML='<div class="err">Email atau kata sandinya belum cocok. Coba lagi, ya.</div>';return}
- localStorage.setItem(LS_SESSION,email);
- toast("Halo lagi, "+u.name.split(" ")[0]+"!");
- show("home");
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.innerHTML='<div class="err">Emailnya kayaknya belum pas. Cek lagi, ya.</div>';return}
+ if(!sb){err.innerHTML='<div class="err">Koneksi akun lagi bermasalah. Coba muat ulang halamannya, ya.</div>';return}
+ err.innerHTML='<div class="ok">Sebentar, lagi masuk ke akunmu.</div>';
+ const res=await sb.auth.signInWithPassword({email:email,password:pass});
+ if(res.error){
+  const msg=String(res.error.message||"");
+  if(/confirm/i.test(msg)){err.innerHTML='<div class="err">Emailmu belum diaktivasi. Buka email aktivasi dari kami lalu klik tautannya, atau kirim ulang lewat tautan di bawah.</div>';return}
+  err.innerHTML='<div class="err">Email atau kata sandinya belum cocok. Cek lagi, ya. Kalau lupa kata sandi, atur ulang lewat tautan di bawah.</div>';return;
+ }
+ await loadProfile(res.data.user);
+ if(currentUser){toast("Halo lagi, "+currentUser.name.split(" ")[0]+"! Progresmu lanjut dari terakhir.");show("home")}
+ else err.innerHTML='<div class="err">Kamu sudah masuk, tapi profilmu belum kebaca. Muat ulang halamannya sebentar lagi, ya.</div>';
+}
+async function resendActivation(){
+ const email=document.getElementById("loginEmail").value.trim().toLowerCase();
+ const err=document.getElementById("loginErr");
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.innerHTML='<div class="err">Isi emailmu dulu di kolom email, habis itu klik kirim ulang lagi, ya.</div>';return}
+ if(!sb)return;
+ const res=await sb.auth.resend({type:"signup",email:email,options:{emailRedirectTo:location.origin+location.pathname}});
+ err.innerHTML=res.error?'<div class="err">Email aktivasinya belum bisa dikirim ulang. Tunggu sebentar lalu coba lagi, ya.</div>':'<div class="ok">📧 Email aktivasi sudah dikirim ulang ke '+email+'. Cek kotak masuk dan folder spam, ya.</div>';
+}
+async function forgotPassword(){
+ const email=document.getElementById("loginEmail").value.trim().toLowerCase();
+ const err=document.getElementById("loginErr");
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.innerHTML='<div class="err">Isi emailmu dulu di kolom email, habis itu klik atur ulang lagi, ya.</div>';return}
+ if(!sb)return;
+ const res=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ err.innerHTML=res.error?'<div class="err">Email atur ulangnya belum bisa dikirim. Tunggu sebentar lalu coba lagi, ya.</div>':'<div class="ok">📧 Tautan atur ulang kata sandi sudah dikirim ke '+email+', kalau email itu terdaftar. Cek kotak masukmu, ya.</div>';
 }
 </script>
 <script>
@@ -1341,15 +1434,20 @@ function checkLesson(day){
  }
  fb.scrollIntoView({behavior:"smooth",block:"center"});
 }
-function renderBoard(){
- const users=loadUsers();const m=me();
- const rows=Object.keys(users).map(e=>Object.assign({email:e},users[e])).sort((a,b)=>(b.xp||0)-(a.xp||0));
+async function renderBoard(){
  const el=document.getElementById("boardList");
- if(!rows.length){el.innerHTML='<div class="brow"><div class="who">Belum ada pemain di perangkat ini<small>Jadi pemain pertama di arena ini, yuk</small></div></div>';return}
- el.innerHTML=rows.map((u,i)=>{
+ const m=me();
+ el.innerHTML='<div class="brow"><div class="who">Lagi ngambil peringkat pemain<small>Sebentar, ya</small></div></div>';
+ if(!sb){el.innerHTML='<div class="brow"><div class="who">Papan peringkat lagi bermasalah<small>Coba muat ulang halamannya, ya</small></div></div>';return}
+ const res=await sb.rpc("get_arena_leaderboard");
+ if(res.error||!res.data||!res.data.length){
+  el.innerHTML='<div class="brow"><div class="who">Belum ada pemain di papan ini<small>Jadi pemain pertama di arena ini, yuk</small></div></div>';return;
+ }
+ el.innerHTML=res.data.map((u,i)=>{
   const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1);
-  return '<div class="brow'+(m&&m.email===u.email?" me":"")+'"><div class="rank">'+medal+'</div>'+
-  '<div class="who">'+u.name+'<small>Level '+levelOf(u.xp||0)+' · '+Object.keys(u.done||{}).length+' level beres · 🔥 '+(u.streak||0)+' hari</small></div>'+
+  const mine=m&&m.name===u.name&&m.xp===u.xp;
+  return '<div class="brow'+(mine?" me":"")+'"><div class="rank">'+medal+'</div>'+
+  '<div class="who">'+escHtml(u.name)+'<small>Level '+levelOf(u.xp||0)+' · '+(u.done_count||0)+' level beres · 🔥 '+(u.streak||0)+' hari</small></div>'+
   '<div class="chip blue">XP '+(u.xp||0)+'</div></div>';
  }).join("");
 }
@@ -1360,16 +1458,6 @@ function uniqueCode(email,planId){
  let h=0;const s=email+"|"+planId;
  for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0}
  return 100+(h%900);
-}
-function activationPeriod(offset){
- const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+(offset||0));
- return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
-}
-function activationCode(email,planId,period){
- let h=2166136261;const s=email.trim().toLowerCase()+"|"+planId+"|"+(period||activationPeriod(0))+"|arenaneraca-admin";
- for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
- const part=h.toString(36).toUpperCase().padStart(6,"0").slice(-6);
- return "AN-"+(planId==="tahunan"?"TAH":"BUL")+"-"+part;
 }
 function choosePlan(planId){
  const m=me();
@@ -1419,21 +1507,21 @@ async function copyText(text,msg){
   document.execCommand("copy");ta.remove();toast(msg);
  }
 }
-function activate(){
+async function activate(){
  const m=me();const msg=document.getElementById("actMsg");
  if(!m){msg.innerHTML='<div class="err">Masuk atau bikin akun dulu, yuk. Habis itu baru masukin kode aktivasinya.</div>';return}
  if(planOf(m).id==="tahunan"){msg.innerHTML='<div class="ok">Paket Tahunanmu lagi aktif sampai '+planUntilText(m)+'. Nggak perlu aktivasi lagi, benefitnya sudah kepakai di dalam level.</div>';return}
  const code=document.getElementById("actCode").value.trim().toUpperCase();
- let matched=null;
- ["bulanan","tahunan"].forEach(pid=>{[0,-1].forEach(off=>{if(code===activationCode(m.email,pid,activationPeriod(off)))matched=pid})});
- if(!matched){msg.innerHTML='<div class="err">Kode ini nggak cocok buat email atau paketmu. Cek lagi, ya. Email dan paketnya harus sama kayak pas kamu bayar.</div>';return}
- if(planOf(m).id==="bulanan"&&matched!=="tahunan"){msg.innerHTML='<div class="err">Kode ini buat paket Bulanan, jadi nggak bisa dipakai buat naik ke Tahunan. Paket Bulananmu yang lagi aktif tetap jalan, dan kodemu nggak kepakai. Buat naik ke Tahunan, bayar paket Tahunan dulu lalu minta kode Tahunan ke admin.</div>';return}
- if(!Array.isArray(m.usedActivationCodes))m.usedActivationCodes=[];
- if(m.usedActivationCodes.indexOf(code)>=0){msg.innerHTML='<div class="err">Kode ini sudah pernah dipakai di akun ini. Satu kode cuma bisa dipakai sekali, ya. Kalau paketmu sudah habis dan mau lanjut, bayar lagi buat dapat kode baru dari admin.</div>';return}
- const p=PLANS[matched];
- const until=new Date(Date.now()+p.days*864e5);
- m.usedActivationCodes.push(code);
- m.plan=matched;m.planUntil=until.toISOString();saveMe(m);
+ if(!code){msg.innerHTML='<div class="err">Isi kode aktivasinya dulu, ya.</div>';return}
+ if(!sb){msg.innerHTML='<div class="err">Koneksi akun lagi bermasalah. Coba muat ulang halamannya, ya.</div>';return}
+ msg.innerHTML='<div class="ok">Sebentar, kodemu lagi dicek ke server.</div>';
+ const res=await sb.rpc("activate_arena_plan",{p_code:code});
+ if(res.error){msg.innerHTML='<div class="err">Kode aktivasinya belum bisa dicek. Coba lagi sebentar lagi, ya.</div>';return}
+ const out=res.data||{};
+ if(!out.ok){msg.innerHTML='<div class="err">'+escHtml(out.message||"Kode ini belum cocok. Cek lagi, ya.")+'</div>';return}
+ const p=PLANS[out.plan];
+ currentUser.plan=out.plan;currentUser.planUntil=out.plan_until;
+ const until=new Date(out.plan_until);
  msg.innerHTML='<div class="ok">🎉 Paket '+p.name+' sudah aktif sampai '+until.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+'. Sekarang semua level kebuka sampai Level '+p.openUntil+'. Levelnya tetap kebuka berurutan dan nyawamu tidak terbatas. Yuk, lanjut main.</div>';
  toast("Paket "+p.name+" sudah aktif. Beresin levelnya berurutan, ya.");
  renderHud();renderPricing();
@@ -1441,6 +1529,7 @@ function activate(){
 renderPrices();
 renderPricing();
 renderHud();
+initAuth();
 </script>
 </body>
 </html>
