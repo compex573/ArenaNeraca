@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Arena Neraca. Latihan Akuntansi Arcade</title>
-<meta name="description" content="Belajar akuntansi sambil main. Satu case sehari, 15 menit aja, pelan pelan Raja Neraca tumbang.">
+<meta name="description" content="Belajar akuntansi sambil main. Satu case per level, 15 menit aja, pelan pelan Raja Neraca tumbang.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -168,9 +168,9 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 <main>
 <div class="view on" id="view-home">
 <div class="hero"><div class="wrap">
-<div class="badge">Gratis 7 hari. Nggak pakai kartu kredit.</div>
+<div class="badge">Gratis 7 level pertama. Nggak pakai kartu kredit.</div>
 <h1>Skill test akuntansi bikin deg degan? <span class="hl">Latihan dulu di sini, yuk.</span></h1>
-<p class="sub">Satu case sehari, 15 menit aja. Jurnal umum, jurnal penyesuaian, neraca akhir, sampai rekonsiliasi bank. Jawabanmu betul, pedangmu kena ke Raja Neraca. 30 hari, boss-nya tumbang.</p>
+<p class="sub">Satu case per level, 15 menit aja. Jurnal umum, jurnal penyesuaian, neraca akhir, sampai rekonsiliasi bank. Jawabanmu betul, pedangmu kena ke Raja Neraca. Sampai Level 30, boss-nya tumbang.</p>
 <div class="cta">
 <button class="btn" onclick="startFlow()">MULAI GRATIS</button>
 <button class="btn ghost" onclick="show('auth')">AKU SUDAH PUNYA AKUN</button>
@@ -188,9 +188,9 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 <h2>Mainnya gampang kok</h2>
 <p class="lead">Nggak ada video panjang yang bikin ngantuk. Kamu langsung kerjain, langsung tahu salahnya di mana.</p>
 <div class="grid3">
-<div class="card"><div class="stepnum">LANGKAH 1</div><div class="ico">🗺️</div><h3>Buka level hari ini</h3><p>Peta 30 hari ini nemenin kamu dari jurnal dasar sampai case campuran. Satu level, satu case, beres.</p></div>
+<div class="card"><div class="stepnum">LANGKAH 1</div><div class="ico">🗺️</div><h3>Buka levelmu</h3><p>Peta 30 level ini nemenin kamu dari jurnal dasar sampai case campuran. Satu level, satu case, beres.</p></div>
 <div class="card"><div class="stepnum">LANGKAH 2</div><div class="ico">⚔️</div><h3>Kerjain, terus serang</h3><p>Isi angka kunci neraca akhirmu. Kalau betul, boss kena damage, XP naik, koin nambah, streak tetap nyala.</p></div>
-<div class="card"><div class="stepnum">LANGKAH 3</div><div class="ico">🏆</div><h3>Tumbangin boss-nya</h3><p>Hari ke 30 waktunya lawan boss beneran. Bulan depan ada boss baru yang lebih menantang.</p></div>
+<div class="card"><div class="stepnum">LANGKAH 3</div><div class="ico">🏆</div><h3>Tumbangin boss-nya</h3><p>Level 30 waktunya lawan boss beneran. Bulan depan ada boss baru yang lebih menantang.</p></div>
 </div></div></section>
 <section style="background:var(--bg2)"><div class="wrap">
 <h2>Yang dilatih di sini, yang sering ditanya penguji</h2>
@@ -202,21 +202,21 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 </div></div></section>
 <section><div class="wrap">
 <h2>Peta perjalananmu</h2>
-<p class="lead">Yang emas itu level kamu sekarang. Yang hijau sudah beres dan bisa dimainin lagi. Level berikutnya kebuka kalau hari sebelumnya sudah selesai.</p>
+<p class="lead">Yang emas itu level kamu sekarang. Yang hijau sudah beres dan bisa dimainin lagi. Level berikutnya kebuka kalau level sebelumnya sudah selesai.</p>
 <div class="mapbox">
 <div class="maphead"><span class="pix">KASTIL RAJA NERACA</span></div>
 <div class="pathwrap" id="pathwrap"></div>
-<div class="legend"><span>🟢 Selesai</span><span>🟡 Level sekarang</span><span>🔒 Beresin hari sebelumnya dulu</span><span>👑 Boss Hari 30</span></div>
+<div class="legend"><span>🟢 Selesai</span><span>🟡 Level sekarang</span><span>🔒 Beresin level sebelumnya dulu</span><span>👑 Boss Level 30</span></div>
 </div></div></section>
 <section style="background:var(--bg2)"><div class="wrap">
 <h2>Harganya ramah kantong mahasiswa</h2>
-<p class="lead">Mulai gratis dulu aja. Lanjut bayar kalau kamu ngerasa ini ngebantu. Yang gratis punya 5 nyawa, nambah 1 tiap 30 menit. Yang berbayar nyawanya nggak habis habis.</p>
+<p class="lead">Mulai gratis dulu aja. Lanjut bayar kalau kamu ngerasa ini ngebantu. Yang gratis punya 5 nyawa, nambah 1 tiap 30 menit. Yang berbayar nyawanya tidak terbatas.</p>
 <div class="pricegrid" id="priceGrid"></div>
 </div></section>
 <section><div class="wrap">
 <h2>Yang sering ditanyain</h2>
 <div class="faq">
-<details><summary>Awalnya beneran gratis?</summary><p>Beneran. 7 hari pertama kamu bisa main Hari 1 sampai 7 tanpa bayar apa apa. Bikin akun aja biar progresmu kesimpan.</p></details>
+<details><summary>Awalnya beneran gratis?</summary><p>Beneran. 7 level pertama bisa kamu mainin tanpa bayar apa apa, tanpa batas hari. Bikin akun aja biar progresmu kesimpan.</p></details>
 <details><summary>Kalau mau lanjut berbayar, bayarnya gimana?</summary><p>Pilih paketnya, bayar lewat Dana, GoPay, atau QRIS ke nomor yang muncul. Terus kirim bukti bayar lewat tombol WhatsApp, pesannya sudah keisi otomatis. Nanti admin aktifin paketmu dan kasih kode aktivasi.</p></details>
 <details><summary>Progresku kesimpan di mana?</summary><p>Untuk sekarang akun dan progresmu kesimpan di perangkat yang kamu pakai. Akun yang bisa dibuka di semua perangkat lagi disiapin.</p></details>
 <details><summary>Aku sudah lumayan bisa, masih cocok nggak?</summary><p>Masih cocok. Case-nya naik pelan pelan dari dasar ke campuran yang lebih seru, boss tiap bulan juga makin sulit. Levelnya tetap kebuka berurutan biar alurnya enak.</p></details>
@@ -245,7 +245,7 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 </div></section></div>
 <div class="view" id="view-pricing"><section><div class="wrap">
 <h2>Pilih paket yang cocok buat kamu</h2>
-<p class="lead">Semua pemain baru gratis 7 hari. Paket berbayar buka level lanjutan, pembahasan pola kesalahan, dan nyawa yang nggak habis habis. Yang gratis punya 5 nyawa, jawaban salah ngurangin 1, nyawanya nambah lagi 1 tiap 30 menit.</p>
+<p class="lead">Semua pemain baru gratis 7 level pertama. Paket berbayar buka semua level, pembahasan pola kesalahan, dan nyawa tidak terbatas. Yang gratis punya 5 nyawa, jawaban salah ngurangin 1, nyawanya nambah lagi 1 tiap 30 menit.</p>
 <div class="pricegrid" id="priceGrid2"></div>
 <div class="panel" style="margin-top:34px">
 <h2 style="font-size:24px">Sudah bayar? Masukin kode aktivasinya di sini</h2>
@@ -259,7 +259,7 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 </main>
 <footer><div class="wrap">
 <p class="pix" style="font-size:12px;color:var(--gold);margin-bottom:10px">ARENA NERACA</p>
-<p>Belajar akuntansi sambil main. Satu case sehari, satu boss tiap bulan.</p>
+<p>Belajar akuntansi sambil main. Satu case per level, tumbangin boss di Level 30.</p>
 <p style="margin-top:8px">Masih versi uji pasar. Akunmu kesimpan di perangkat ini.</p>
 </div></footer>
 <div class="toast" id="toast"></div>
@@ -268,9 +268,9 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 const PAY_NUMBER="082286113009";
 const WA_NUMBER="6282286113009";
 const PLANS={
- gratis:{id:"gratis",name:"Gratis 7 Hari",price:0,per:"buat semua pemain baru",days:7,openUntil:7,feats:["Case Hari 1 sampai 7","Arena plus animasi serangan","XP, streak, dan peta level","Pembahasan dasar tiap case","5 nyawa, nambah 1 tiap 30 menit"],cta:"MULAI GRATIS"},
- bulanan:{id:"bulanan",name:"Bulanan",price:20000,per:"sebulan, bayar sekali aja",days:30,openUntil:30,feats:["Semua case Hari 1 sampai 30","Lawan boss di Hari 30","Pembahasan pola kesalahan","Template Excel tiap case","Nyawa nggak habis habis"],cta:"PILIH BULANAN",pop:true,tag:"PALING DIPILIH"},
- tahunan:{id:"tahunan",name:"Tahunan",price:149000,per:"setahun, lebih hemat",days:365,openUntil:30,feats:["Semua isi paket Bulanan","Boss baru tiap bulan, setahun penuh","Laporan kelemahan per topik","Jatuhnya paling murah per bulan","Nyawa nggak habis habis"],cta:"PILIH TAHUNAN"}
+ gratis:{id:"gratis",name:"Gratis 7 Level",price:0,per:"buat semua pemain baru",days:0,openUntil:7,feats:["Case Level 1 sampai 7","Arena plus animasi serangan","XP, streak, dan peta level","Pembahasan dasar tiap case","5 nyawa, nambah 1 tiap 30 menit"],cta:"MULAI GRATIS"},
+ bulanan:{id:"bulanan",name:"Bulanan",price:20000,per:"sebulan, bayar sekali aja",days:30,openUntil:30,feats:["Semua level, Level 1 sampai 30","Lawan boss di Level 30","Pembahasan pola kesalahan","Template Excel tiap case","Nyawa tidak terbatas"],cta:"PILIH BULANAN",pop:true,tag:"PALING DIPILIH"},
+ tahunan:{id:"tahunan",name:"Tahunan",price:149000,per:"setahun, lebih hemat",days:365,openUntil:30,feats:["Semua isi paket Bulanan","Boss baru tiap bulan, setahun penuh","Laporan kelemahan per topik","Jatuhnya paling murah per bulan","Nyawa tidak terbatas"],cta:"PILIH TAHUNAN"}
 };
 const LS_USERS="arenaneraca_v3_users";
 const LS_SESSION="arenaneraca_v3_session";
@@ -318,9 +318,9 @@ function fmtCountdown(ms){
  const ss=String(sec%60).padStart(2,"0");
  return mm+":"+ss;
 }
-function heartChipText(m){return isPaid(m)?"❤️ ∞":"❤️ "+(m.hearts==null?HEART_MAX:m.hearts)}
+function heartChipText(m){return isPaid(m)?"❤️ tidak terbatas":"❤️ "+(m.hearts==null?HEART_MAX:m.hearts)}
 function heartNoteText(m){
- if(isPaid(m))return "Nyawa nggak habis habis";
+ if(isPaid(m))return "";
  if((m.hearts==null?HEART_MAX:m.hearts)>=HEART_MAX)return "Nyawa penuh, 5";
  return "Nyawa berikutnya "+fmtCountdown(nextHeartIn(m));
 }
@@ -334,7 +334,7 @@ function renderHud(){
  hud.innerHTML=
   '<span class="chip gold">⭐ Lv '+levelOf(m.xp||0)+'</span>'+
   '<span class="chip blue">XP '+(m.xp||0)+'</span>'+
-  '<span class="chip red" id="hudHearts" title="Jawaban salah ngurangin 1 nyawa. Nyawa nambah 1 tiap 30 menit. Paket berbayar nyawanya nggak habis habis.">'+heartChipText(m)+'</span>'+
+  '<span class="chip red" id="hudHearts" title="Jawaban salah ngurangin 1 nyawa. Nyawa nambah 1 tiap 30 menit. Paket berbayar nyawanya tidak terbatas.">'+heartChipText(m)+'</span>'+
   '<span class="heartnote" id="hudHeartNote">'+heartNoteText(m)+'</span>'+
   '<span class="chip">🔥 '+(m.streak||0)+' hari</span>'+
   '<span class="chip gold">🪙 '+(m.coins||0)+'</span>'+
@@ -405,10 +405,10 @@ function renderMap(){
  for(let d=1;d<=30;d++){
   const access=nodeAccess(m,d);const st=access.state;const p=pts[d-1];
   const label=st==="done"?"✓":(st==="locked"?"🔒":(d===30?"👑":d));
-  const sub=d===30?"BOSS":("Hari "+d);
+  const sub=d===30?"BOSS":("Level "+d);
   const lockClass=access.lock==="sequence"?" seq-locked":(access.lock==="package"?" pkg-locked":"");
-  const stateText=st==="done"?"sudah beres, bisa dimainin lagi":(st==="active"?"level kamu sekarang":(access.lock==="sequence"?"masih terkunci, beresin Hari "+access.next+" dulu":"terkunci, butuh paket berbayar"));
-  html+='<button class="node '+st+lockClass+(d===30?" bossnode":"")+'" style="left:'+p[0]+'%;top:'+p[1]+'px" onclick="openNode('+d+')" aria-label="Hari '+d+', '+stateText+'" title="Hari '+d+', '+stateText+'">'+label+'<small>'+sub+'</small></button>';
+  const stateText=st==="done"?"sudah beres, bisa dimainin lagi":(st==="active"?"level kamu sekarang":(access.lock==="sequence"?"masih terkunci, beresin Level "+access.next+" dulu":"terkunci, butuh paket berbayar"));
+  html+='<button class="node '+st+lockClass+(d===30?" bossnode":"")+'" style="left:'+p[0]+'%;top:'+p[1]+'px" onclick="openNode('+d+')" aria-label="Level '+d+', '+stateText+'" title="Level '+d+', '+stateText+'">'+label+'<small>'+sub+'</small></button>';
  }
  wrap.innerHTML=html;
 }
@@ -441,7 +441,7 @@ function renderOnboard(){
  }else{
   p.innerHTML='<div class="progress"><i style="width:100%"></i></div>'+
   '<p class="pix" style="color:var(--gold);font-size:11px;margin-bottom:10px">LANGKAH TERAKHIR</p>'+
-  '<h2>Bikin akun dulu, yuk</h2><p style="color:var(--mut)">Gratis 7 hari langsung aktif. Untuk sekarang akunmu kesimpan di perangkat ini, akun server lagi disiapin.</p>'+
+  '<h2>Bikin akun dulu, yuk</h2><p style="color:var(--mut)">Gratis 7 level pertama langsung aktif, tanpa batas hari. Untuk sekarang akunmu kesimpan di perangkat ini, akun server lagi disiapin.</p>'+
   '<label>Nama panggilan</label><input id="regName" placeholder="Namamu" autocomplete="name">'+
   '<label>Email</label><input id="regEmail" type="email" placeholder="nama@email.com" autocomplete="email">'+
   '<label>Kata sandi</label><input id="regPass" type="password" placeholder="Minimal 6 karakter" autocomplete="new-password">'+
@@ -465,7 +465,7 @@ async function doRegister(){
  users[email]={name:name,passHash:await hashPass(pass),goal:onboard.goal,level:onboard.level,target:onboard.target,
   xp:0,coins:0,hearts:5,heartsAt:null,streak:0,lastDay:"",done:{},answers:{},plan:"gratis",planUntil:"",createdAt:today()};
  saveUsers(users);localStorage.setItem(LS_SESSION,email);
- toast("Halo, selamat datang "+name.split(" ")[0]+"! Gratis 7 harimu sudah aktif. Yuk main.");
+ toast("Halo, selamat datang "+name.split(" ")[0]+"! Gratis 7 level pertamamu sudah aktif. Yuk main.");
  show("home");goMap();
 }
 async function doLogin(){
@@ -525,7 +525,7 @@ function mixedCase(day){
  const kas=kasAwal+pendTunai-beban+terimaPiutang;
  const pendapatan=pendTunai+pendKredit;
  const laba=pendapatan-beban;
- return {title:"Case Campuran Hari "+day,topic:"Jurnal dan laba, campuran",xp:60,coins:15,
+ return {title:"Case Campuran Level "+day,topic:"Jurnal dan laba, campuran",xp:60,coins:15,
   body:'<p>Kas awal '+rp(kasAwal)+'. Piutang awal cukup untuk pelunasan di bawah ini.</p><ol>'+
   '<li>Pendapatan jasa tunai '+rp(pendTunai)+'.</li>'+
   '<li>Pendapatan jasa kredit '+rp(pendKredit)+'.</li>'+
@@ -551,18 +551,18 @@ function renderLocked(day,plan,lock,next){
  if(lock==="sequence"){
   document.getElementById("lessonPanel").innerHTML=
   '<div class="win"><div class="big">🔒</div>'+
-  '<p class="pix" style="color:var(--gold);font-size:12px;margin:10px 0">HARI '+day+' MASIH TERKUNCI</p>'+
-  '<h2 style="text-align:center">Beresin Hari '+next+' dulu</h2>'+
-  '<p style="color:var(--mut);max-width:460px;margin:10px auto 22px">Level Hari '+day+' kebuka setelah Hari '+next+' selesai. Paketmu tetap berlaku kok, ini cuma urutan levelnya aja. Dikit lagi.</p>'+
-  '<button class="btn" onclick="openNode('+next+')">MAIN HARI '+next+'</button> '+
+  '<p class="pix" style="color:var(--gold);font-size:12px;margin:10px 0">LEVEL '+day+' MASIH TERKUNCI</p>'+
+  '<h2 style="text-align:center">Beresin Level '+next+' dulu</h2>'+
+  '<p style="color:var(--mut);max-width:460px;margin:10px auto 22px">Level '+day+' kebuka setelah Level '+next+' selesai. Paketmu tetap berlaku kok, ini cuma urutan levelnya aja. Dikit lagi.</p>'+
+  '<button class="btn" onclick="openNode('+next+')">MAIN LEVEL '+next+'</button> '+
   '<button class="btn ghost" onclick="goMap()">BALIK KE PETA</button></div>';
   return;
  }
  document.getElementById("lessonPanel").innerHTML=
  '<div class="win"><div class="big">🔒</div>'+
- '<p class="pix" style="color:var(--gold);font-size:12px;margin:10px 0">HARI '+day+' MASIH TERKUNCI</p>'+
+ '<p class="pix" style="color:var(--gold);font-size:12px;margin:10px 0">LEVEL '+day+' MASIH TERKUNCI</p>'+
  '<h2 style="text-align:center">Level ini nunggu paketmu</h2>'+
- '<p style="color:var(--mut);max-width:460px;margin:10px auto 22px">Paket '+plan.name+' bisa main sampai Hari '+plan.openUntil+'. Kalau naik ke Bulanan, kamu bisa main sampai Hari 30 dan lawan boss. Levelnya tetap kebuka berurutan, ya.</p>'+
+ '<p style="color:var(--mut);max-width:460px;margin:10px auto 22px">Paket '+plan.name+' bisa main 7 level pertama. Kalau naik ke Bulanan, semua level kebuka sampai Level 30 dan lawan boss. Levelnya tetap kebuka berurutan, ya.</p>'+
  '<button class="btn" onclick="show(\'pricing\')">LIHAT PAKETNYA</button> '+
  '<button class="btn ghost" onclick="goMap()">BALIK KE PETA</button></div>';
 }
@@ -573,7 +573,7 @@ function renderLesson(day){
  const c=caseOf(day);const done=m&&m.done&&m.done[day];
  document.getElementById("lessonPanel").innerHTML=
  '<button class="btn small ghost" onclick="goMap()">← Peta Level</button>'+
- '<p class="pix" style="color:var(--gold);font-size:11px;margin:18px 0 8px">HARI '+day+' DARI 30 · +'+c.xp+' XP · +'+c.coins+' KOIN</p>'+
+ '<p class="pix" style="color:var(--gold);font-size:11px;margin:18px 0 8px">LEVEL '+day+' DARI 30 · +'+c.xp+' XP · +'+c.coins+' KOIN</p>'+
  '<h2>'+c.title+'</h2><p style="color:var(--mut);margin-bottom:16px">'+c.topic+(done?". Level ini sudah kamu beresin. Main lagi juga boleh, buat latihan kecepatan.":"")+'</p>'+
  '<div class="scene" style="margin:0 0 18px"><div class="stars"></div>'+
  '<div class="bossbar"><span class="pix">RAJA NERACA</span><div class="segs" id="lessonSegs"></div><span class="hp" id="lessonHp"></span></div>'+
@@ -584,7 +584,7 @@ function renderLesson(day){
  c.fields.map(f=>'<div class="field"><label>'+f[1]+'</label><input id="f_'+f[0]+'" inputmode="numeric" placeholder="0" value="'+((m.answers&&m.answers[day]&&m.answers[day][f[0]])||"")+'"></div>').join("")+
  '<div id="heartGate"></div>'+
  '<button class="btn" id="attackBtn" style="width:100%" onclick="checkLesson('+day+')">⚔️ SERANG PAKAI JAWABANKU</button>'+
- '<p class="note" style="text-align:center;margin-top:10px">Jawaban salah ngurangin 1 nyawa. Nyawa nambah lagi 1 tiap 30 menit. Paket Bulanan dan Tahunan nyawanya nggak habis habis.</p>'+
+ '<p class="note" style="text-align:center;margin-top:10px">Jawaban salah ngurangin 1 nyawa. Nyawa nambah lagi 1 tiap 30 menit. Paket Bulanan dan Tahunan nyawanya tidak terbatas.</p>'+
  '<div class="feedback" id="lessonFeedback"></div>';
  renderLessonBoss();updateHeartGate();
 }
@@ -611,7 +611,7 @@ function updateHeartGate(){
  btn.textContent="❤️ NYAWA HABIS, TUNGGU "+fmtCountdown(nextHeartIn(m));
  gate.innerHTML='<div class="feedback bad" style="display:block;margin-bottom:14px">❤️ <b>Nyawamu lagi habis.</b> Santai, kamu tetap bisa baca case, lihat peta, dan baca pembahasan. Jawaban bisa dikirim lagi setelah nyawa berikutnya keisi dalam <b>'+fmtCountdown(nextHeartIn(m))+'</b>. Nyawa nambah 1 tiap 30 menit.'+
  '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">'+
- '<button class="btn small" onclick="show(\'pricing\')">NAIK PAKET, NYAWA NGGAK HABIS</button>'+
+ '<button class="btn small" onclick="show(\'pricing\')">NAIK PAKET, NYAWA TIDAK TERBATAS</button>'+
  '<button class="btn small ghost" onclick="goMap()">BALIK KE PETA</button></div></div>';
 }
 function tickHearts(){
@@ -631,12 +631,12 @@ function checkLesson(day){
  const access=nodeAccess(m,day);
  if(access.state==="locked"){
   renderLocked(day,access.plan,access.lock,access.next);show("lesson");
-  toast(access.lock==="sequence"?"Beresin Hari "+access.next+" dulu.":"Level ini masih terkunci, butuh paket berbayar.");
+  toast(access.lock==="sequence"?"Beresin Level "+access.next+" dulu.":"Level ini masih terkunci, butuh paket berbayar.");
   return;
  }
  const c=caseOf(day);
  if(refillHearts(m))saveMe(m);
- if(!isPaid(m)&&m.hearts<=0){updateHeartGate();toast("Nyawamu lagi habis. Tunggu isi ulang sampai keisi lagi, atau naik paket biar nyawanya nggak habis habis.");return}
+ if(!isPaid(m)&&m.hearts<=0){updateHeartGate();toast("Nyawamu lagi habis. Tunggu isi ulang sampai keisi lagi, atau naik paket biar nyawanya tidak terbatas.");return}
  let correct=0;const answers={};
  c.fields.forEach(f=>{const v=parseNum(document.getElementById("f_"+f[0]).value);answers[f[0]]=v;if(v===f[2])correct++});
  m.answers=m.answers||{};m.answers[day]=answers;
@@ -663,20 +663,20 @@ function checkLesson(day){
   fb.innerHTML="🏆 <b>Kena telak. Mantap!</b> Semua "+correct+" angka kuncinya betul. "+c.explain+
    (first?"<br><b>+"+c.xp+" XP dan +"+c.coins+" koin</b> masuk ke akunmu. Darah Raja Neraca sisa "+bossHp(m)+" dari 30. Dikit lagi tumbang.":"")+
    '<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">'+
-   (next?'<button class="btn small" onclick="openNode('+next+')">LANJUT HARI '+next+' →</button>':"")+
+   (next?'<button class="btn small" onclick="openNode('+next+')">LANJUT LEVEL '+next+' →</button>':"")+
    '<button class="btn small ghost" onclick="goMap()">BALIK KE PETA</button></div>';
   renderHud();
  }else{
   let heartMsg;
   if(isPaid(m)){
-   heartMsg="Nyawamu nggak habis habis karena paket "+planOf(m).name+" lagi aktif, jadi aman.";
+   heartMsg="Nyawamu tidak terbatas karena paket "+planOf(m).name+" lagi aktif, jadi aman.";
    saveMe(m);
   }else{
    const wasFull=(m.hearts==null?HEART_MAX:m.hearts)>=HEART_MAX;
    m.hearts=Math.max(0,(m.hearts==null?HEART_MAX:m.hearts)-1);
    if(wasFull||!m.heartsAt)m.heartsAt=Date.now();
    saveMe(m);
-   heartMsg=m.hearts>0?("Nyawamu berkurang satu, sisa "+m.hearts+". Nyawa berikutnya keisi dalam "+fmtCountdown(nextHeartIn(m))+"."):("Nyawamu lagi habis. Tunggu isi ulang "+fmtCountdown(nextHeartIn(m))+" sampai keisi lagi, atau naik paket biar nyawanya nggak habis habis.");
+   heartMsg=m.hearts>0?("Nyawamu berkurang satu, sisa "+m.hearts+". Nyawa berikutnya keisi dalam "+fmtCountdown(nextHeartIn(m))+"."):("Nyawamu lagi habis. Tunggu isi ulang "+fmtCountdown(nextHeartIn(m))+" sampai keisi lagi, atau naik paket biar nyawanya tidak terbatas.");
   }
   fb.className="feedback bad";
   fb.innerHTML="💥 <b>Yah, boss-nya masih nangkis.</b> "+correct+" dari "+c.fields.length+" angka sudah betul, sisanya cek lagi, yuk. Dikit lagi. "+heartMsg+"<br>"+c.explain;
@@ -765,7 +765,7 @@ function activate(){
  const p=PLANS[matched];
  const until=new Date(Date.now()+p.days*864e5);
  m.plan=matched;m.planUntil=until.toISOString();saveMe(m);
- msg.innerHTML='<div class="ok">🎉 Paket '+p.name+' sudah aktif sampai '+until.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+'. Sekarang kamu bisa main sampai Hari '+p.openUntil+'. Levelnya tetap kebuka berurutan dan nyawamu nggak habis habis. Yuk, lanjut main.</div>';
+ msg.innerHTML='<div class="ok">🎉 Paket '+p.name+' sudah aktif sampai '+until.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+'. Sekarang semua level kebuka sampai Level '+p.openUntil+'. Levelnya tetap kebuka berurutan dan nyawamu tidak terbatas. Yuk, lanjut main.</div>';
  toast("Paket "+p.name+" sudah aktif. Beresin levelnya berurutan, ya.");
  renderHud();
 }
