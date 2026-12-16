@@ -159,6 +159,21 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 .bar i{display:block;height:100%;background:var(--green)}
 .reportrow{background:var(--bg2);border:3px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
 .win .big{font-size:64px}
+.dash{padding:38px 0 8px;text-align:center;background:radial-gradient(900px 420px at 50% -60px,#3a2d8f 0%,transparent 65%)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;max-width:760px;margin:22px auto}
+.stat{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:14px 10px}
+.stat .v{font-size:24px;font-weight:700;color:var(--gold)}
+.stat .k{color:var(--mut);font-size:14px;font-weight:600}
+.minimap{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px auto}
+.mininode{width:52px;height:52px;border-radius:50%;border:3px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700;font-size:15px}
+.mininode.done{background:var(--green);border-color:#1f9d5c;color:#06351d}
+.mininode.active{background:var(--gold);border-color:var(--gold2);color:#241a00;animation:pulse 1.4s ease-in-out infinite}
+.mininode.locked{opacity:.55}
+.dashcard{max-width:760px;margin:16px auto;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:22px;text-align:left}
+.dashcard h3{text-align:center;margin-bottom:10px}
+.dashcard ul{list-style:none}
+.dashcard li{padding:5px 0 5px 28px;position:relative;color:var(--mut)}
+.dashcard li::before{content:"✓";position:absolute;left:2px;color:var(--green);font-weight:700}
 @media(max-width:640px){.plan.pop{transform:none}.nav nav{display:none}.node{width:56px;height:56px;margin:-28px 0 0 -28px}}
 </style>
 </head>
@@ -177,7 +192,8 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 </div></header>
 <main>
 <div class="view on" id="view-home">
-<div class="hero"><div class="wrap">
+<div id="dashHome" style="display:none"></div>
+<div class="hero" id="salesHero"><div class="wrap">
 <div class="badge">Gratis 7 level pertama. Nggak pakai kartu kredit.</div>
 <h1>Skill test akuntansi bikin deg degan? <span class="hl">Latihan dulu di sini, yuk.</span></h1>
 <p class="sub">Satu case per level, 15 menit aja. Jurnal umum, jurnal penyesuaian, neraca akhir, sampai rekonsiliasi bank. Jawabanmu betul, pedangmu kena ke Raja Neraca. Sampai Level 30, boss-nya tumbang.</p>
@@ -194,7 +210,7 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 </div>
 <button class="btn small ghost" onclick="heroAttack()">▶ Coba lihat serangannya</button>
 </div></div>
-<section><div class="wrap">
+<section id="salesSteps"><div class="wrap">
 <h2>Mainnya gampang kok</h2>
 <p class="lead">Nggak ada video panjang yang bikin ngantuk. Kamu langsung kerjain, langsung tahu salahnya di mana.</p>
 <div class="grid3">
@@ -202,7 +218,7 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 <div class="card"><div class="stepnum">LANGKAH 2</div><div class="ico">⚔️</div><h3>Kerjain, terus serang</h3><p>Isi angka kunci neraca akhirmu. Kalau betul, boss kena damage, XP naik, koin nambah, streak tetap nyala.</p></div>
 <div class="card"><div class="stepnum">LANGKAH 3</div><div class="ico">🏆</div><h3>Tumbangin boss-nya</h3><p>Level 30 waktunya lawan boss beneran. Level baru bakal ditambah berkala, jadi petamu terus tumbuh.</p></div>
 </div></div></section>
-<section style="background:var(--bg2)"><div class="wrap">
+<section id="salesTopics" style="background:var(--bg2)"><div class="wrap">
 <h2>Yang dilatih di sini, yang sering ditanya penguji</h2>
 <p class="lead">Case-nya ngikutin alur kerja staf keuangan beneran. Jadi latihannya kepakai.</p>
 <div class="grid3">
@@ -218,12 +234,12 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 <div class="pathwrap" id="pathwrap"></div>
 <div class="legend"><span>🟢 Selesai</span><span>🟡 Level sekarang</span><span>🔒 Beresin level sebelumnya dulu</span><span>👑 Boss Level 30</span></div>
 </div></div></section>
-<section style="background:var(--bg2)"><div class="wrap">
+<section id="homePriceSection" style="background:var(--bg2)"><div class="wrap">
 <h2 id="homePriceTitle">Harganya ramah kantong mahasiswa</h2>
 <p class="lead" id="homePriceLead">Mulai gratis dulu aja. Lanjut bayar kalau kamu ngerasa ini ngebantu. Yang gratis punya 5 nyawa, nambah 1 tiap 30 menit. Yang berbayar nyawanya tidak terbatas.</p>
 <div class="pricegrid" id="priceGrid"></div>
 </div></section>
-<section><div class="wrap">
+<section id="salesFaq"><div class="wrap">
 <h2>Yang sering ditanyain</h2>
 <div class="faq">
 <details><summary>Awalnya beneran gratis?</summary><p>Beneran. 7 level pertama bisa kamu mainin tanpa bayar apa apa, tanpa batas hari. Bikin akun aja biar progresmu kesimpan.</p></details>
@@ -231,7 +247,7 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 <details><summary>Progresku kesimpan di mana?</summary><p>Untuk sekarang akun dan progresmu kesimpan di perangkat yang kamu pakai. Akun yang bisa dibuka di semua perangkat lagi disiapin.</p></details>
 <details><summary>Aku sudah lumayan bisa, masih cocok nggak?</summary><p>Masih cocok. Case-nya naik pelan pelan dari dasar ke campuran yang lebih seru, sampai lawan boss di Level 30. Level baru ditambah berkala dan levelnya tetap kebuka berurutan biar alurnya enak.</p></details>
 </div></div></section>
-<section style="text-align:center;background:var(--bg2)"><div class="wrap">
+<section id="salesFinal" style="text-align:center;background:var(--bg2)"><div class="wrap">
 <h2>Raja Neraca sudah nunggu di gerbang kastil</h2>
 <p class="lead">Case pertamamu cuma 15 menit. Darah boss nggak bakal berkurang sendiri, lho.</p>
 <button class="btn" onclick="startFlow()">YUK, MULAI GRATIS</button>
@@ -326,9 +342,74 @@ function heartNoteText(m){
 }
 function levelOf(xp){return Math.floor(xp/300)+1}
 function bossHp(m){if(!m)return 30;const done=Object.keys(m.done||{}).length;return Math.max(0,30-done)}
+
+function escHtml(t){return String(t||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderHome(){
+ const m=me();
+ const dash=document.getElementById("dashHome");
+ const sales=["salesHero","salesSteps","salesTopics","salesFaq","salesFinal"];
+ const priceSec=document.getElementById("homePriceSection");
+ if(!dash)return;
+ if(!m){
+  dash.style.display="none";dash.innerHTML="";
+  sales.forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=""});
+  if(priceSec)priceSec.style.display="";
+  return;
+ }
+ sales.forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none"});
+ if(priceSec)priceSec.style.display="none";
+ const plan=planOf(m);
+ const paid=isPaid(m);
+ const next=nextOpenDay(m);
+ const doneCount=Object.keys(m.done||{}).length;
+ const hp=bossHp(m);
+ const first=escHtml((m.name||"pemain").split(" ")[0]);
+ let segs="";
+ for(let i=0;i<30;i++)segs+='<div class="seg'+(i<hp?"":" off")+'"></div>';
+ let cta="";
+ if(next===null){
+  cta='<button class="btn" onclick="openNode(30)">MAIN LAGI LEVEL 30</button><p class="note" style="margin-top:10px">Boss-nya sudah tumbang. Mantap banget, kamu sudah beresin semua level.</p>';
+ }else if(!paid&&next>7){
+  cta='<button class="btn" onclick="renderPricing();show(\'pricing\')">LIHAT PAKET BUAT LANJUT</button><p class="note" style="margin-top:10px">Level gratisnya sudah kamu beresin semua. Level '+next+' kebuka kalau kamu naik paket.</p>';
+ }else{
+  cta='<button class="btn" onclick="openNode('+next+')">LANJUT LEVEL '+next+'</button>';
+ }
+ const from=Math.max(1,(next||30)-3);
+ const to=Math.min(30,from+6);
+ let mini="";
+ for(let d=from;d<=to;d++){
+  const acc=nodeAccess(m,d);
+  const label=acc.state==="done"?"✓":(acc.state==="locked"?"🔒":d);
+  mini+='<button class="mininode '+acc.state+'" onclick="openNode('+d+')" aria-label="Level '+d+'" title="Level '+d+'">'+label+'</button>';
+ }
+ let upsell="";
+ if(!paid&&next!==null&&next>=6&&next<=7){
+  upsell='<div class="dashcard" style="text-align:center"><h3>Level gratisnya dikit lagi habis</h3><p style="color:var(--mut)">Kamu sudah sampai Level '+next+' dari 7 level gratis. Kalau mau lanjut semua level, paket Bulanan cuma '+rp(PLANS.bulanan.price)+' dan nyawamu jadi tidak terbatas.</p><button class="btn small" style="margin-top:14px" onclick="renderPricing();show(\'pricing\')">LIHAT PAKETNYA</button></div>';
+ }
+ const until=paid&&planUntilText(m)?' sampai '+planUntilText(m):"";
+ dash.innerHTML='<div class="dash"><div class="wrap">'+
+ '<div class="badge">Paket '+plan.name+' lagi aktif'+until+'</div>'+
+ '<h1>Halo, '+first+'. <span class="hl">Yuk lanjut main.</span></h1>'+
+ '<p class="sub">'+(next===null?"Semua level sudah beres. Raja Neraca sudah tumbang, kamu keren.":"Kamu lagi di Level "+next+". Satu case aja, pelan pelan darah boss-nya habis.")+'</p>'+
+ '<div class="cta">'+cta+'</div>'+
+ '<div class="statgrid">'+
+ '<div class="stat"><div class="v">⭐ Lv '+levelOf(m.xp||0)+'</div><div class="k">Level pemain</div></div>'+
+ '<div class="stat"><div class="v">'+(m.xp||0)+' XP</div><div class="k">XP kamu</div></div>'+
+ '<div class="stat"><div class="v">🔥 '+(m.streak||0)+' hari</div><div class="k">Streak</div></div>'+
+ '<div class="stat"><div class="v">'+heartChipText(m)+'</div><div class="k">Nyawa</div></div>'+
+ '<div class="stat"><div class="v">🪙 '+(m.coins||0)+'</div><div class="k">Koin</div></div>'+
+ '<div class="stat"><div class="v">'+doneCount+' / 30</div><div class="k">Level beres</div></div>'+
+ '</div>'+
+ '<div class="scene"><div class="stars"></div><div class="bossbar"><span class="pix">RAJA NERACA</span><div class="segs">'+segs+'</div><span class="hp">'+hp+' / 30</span></div><div class="stage">'+pixelScene()+'</div></div>'+
+ '<div class="dashcard"><h3>Peta level ringkas</h3><div class="minimap">'+mini+'</div><p class="note" style="text-align:center">Yang emas level kamu sekarang. Yang hijau sudah beres. Peta lengkapnya ada di bawah, ya.</p></div>'+
+ '<div class="dashcard"><h3>Benefit paket '+plan.name+'</h3><ul>'+plan.feats.map(f=>"<li>"+f+"</li>").join("")+'</ul>'+(paid?'<p class="note" style="margin-top:10px">Benefitnya langsung kepakai di dalam tiap level. Tinggal main aja.</p>':"")+'</div>'+
+ upsell+
+ '</div></div>';
+ dash.style.display="";
+}
 function renderHud(){
  const m=me();const hud=document.getElementById("hud");const link=document.getElementById("authLink");
- if(!m){hud.innerHTML="";link.textContent="Masuk";renderHero(30);renderMap();renderPrices();return}
+ if(!m){hud.innerHTML="";link.textContent="Masuk";renderHero(30);renderMap();renderPrices();renderHome();return}
  const plan=planOf(m);
  if(refillHearts(m))saveMe(m);
  hud.innerHTML=
@@ -340,7 +421,7 @@ function renderHud(){
   '<span class="chip gold">🪙 '+(m.coins||0)+'</span>'+
   '<span class="chip green">'+plan.name+'</span>';
  link.textContent="Halo, "+m.name.split(" ")[0]+" · Keluar";
- renderHero(bossHp(m));renderMap();renderPrices();
+ renderHero(bossHp(m));renderMap();renderPrices();renderHome();
 }
 function authNav(){const m=me();if(m){localStorage.removeItem(LS_SESSION);toast("Sampai ketemu lagi. Progresmu aman kesimpan.");show("home")}else show("auth")}
 function pixelScene(){
@@ -529,7 +610,7 @@ async function doRegister(){
   xp:0,coins:0,hearts:5,heartsAt:null,streak:0,lastDay:"",done:{},answers:{},history:[],plan:"gratis",planUntil:"",createdAt:today()};
  saveUsers(users);localStorage.setItem(LS_SESSION,email);
  toast("Halo, selamat datang "+name.split(" ")[0]+"! Gratis 7 level pertamamu sudah aktif. Yuk main.");
- show("home");goMap();
+ show("home");
 }
 async function doLogin(){
  const email=document.getElementById("loginEmail").value.trim().toLowerCase();
@@ -539,7 +620,7 @@ async function doLogin(){
  if(!u||u.passHash!==await hashPass(pass)){err.innerHTML='<div class="err">Email atau kata sandinya belum cocok. Coba lagi, ya.</div>';return}
  localStorage.setItem(LS_SESSION,email);
  toast("Halo lagi, "+u.name.split(" ")[0]+"!");
- show("home");goMap();
+ show("home");
 }
 </script>
 <script>
