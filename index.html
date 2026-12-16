@@ -25,6 +25,8 @@ header{position:sticky;top:0;z-index:50;background:rgba(20,16,46,.94);border-bot
 .nav nav a:hover{color:var(--gold)}
 .hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:3px 11px;font-weight:700;font-size:14px;white-space:nowrap}
+.btn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.4)}
+.heartnote{font-size:12px;color:var(--mut);white-space:nowrap}
 .chip.gold{color:var(--gold)}.chip.red{color:var(--red)}.chip.green{color:var(--green)}.chip.blue{color:var(--blue)}
 .btn{display:inline-block;background:var(--gold);color:#241a00;border:0;border-radius:14px;padding:14px 26px;font-weight:700;font-size:17px;box-shadow:0 5px 0 var(--gold2);text-decoration:none;transition:transform .08s,box-shadow .08s}
 .btn:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--gold2)}
@@ -204,7 +206,7 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 </div></div></section>
 <section style="background:var(--bg2)"><div class="wrap">
 <h2>Harga yang masuk akal untuk mahasiswa</h2>
-<p class="lead">Mulai gratis. Lanjut berbayar hanya kalau kamu merasakan manfaatnya.</p>
+<p class="lead">Mulai gratis. Lanjut berbayar hanya kalau kamu merasakan manfaatnya. Pemain gratis punya 5 nyawa yang terisi ulang 1 tiap 30 menit. Paket berbayar mendapat nyawa tak terbatas.</p>
 <div class="pricegrid" id="priceGrid"></div>
 </div></section>
 <section><div class="wrap">
@@ -239,7 +241,7 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 </div></section></div>
 <div class="view" id="view-pricing"><section><div class="wrap">
 <h2>Pilih paketmu</h2>
-<p class="lead">Gratis 7 hari untuk semua pemain baru. Paket berbayar membuka node lanjutan dan pembahasan pola kesalahan.</p>
+<p class="lead">Gratis 7 hari untuk semua pemain baru. Paket berbayar membuka node lanjutan, pembahasan pola kesalahan, dan nyawa tak terbatas. Pemain gratis punya 5 nyawa, jawaban salah mengurangi 1, dan nyawa terisi ulang 1 tiap 30 menit.</p>
 <div class="pricegrid" id="priceGrid2"></div>
 <div class="panel" style="margin-top:34px">
 <h2 style="font-size:24px">Sudah membayar? Masukkan kode aktivasi</h2>
@@ -262,9 +264,9 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 const PAY_NUMBER="082286113009";
 const WA_NUMBER="6282286113009";
 const PLANS={
- gratis:{id:"gratis",name:"Gratis 7 Hari",price:0,per:"untuk semua pemain baru",days:7,openUntil:7,feats:["Case Hari 1 sampai 7","Arena dan animasi serangan","XP, streak, dan peta level","Pembahasan dasar tiap case"],cta:"MULAI GRATIS"},
- bulanan:{id:"bulanan",name:"Bulanan",price:20000,per:"per bulan, sekali bayar",days:30,openUntil:30,feats:["Case Hari 1 sampai 30 penuh","Pertarungan boss Hari 30","Pembahasan pola kesalahan","Template Excel tiap case"],cta:"PILIH BULANAN",pop:true,tag:"PALING DIPILIH"},
- tahunan:{id:"tahunan",name:"Tahunan",price:149000,per:"per tahun, lebih hemat",days:365,openUntil:30,feats:["Semua isi paket bulanan","Boss baru tiap bulan selama setahun","Laporan kelemahan per topik","Harga per bulan paling murah"],cta:"PILIH TAHUNAN"}
+ gratis:{id:"gratis",name:"Gratis 7 Hari",price:0,per:"untuk semua pemain baru",days:7,openUntil:7,feats:["Case Hari 1 sampai 7","Arena dan animasi serangan","XP, streak, dan peta level","Pembahasan dasar tiap case","5 nyawa, isi ulang 1 tiap 30 menit"],cta:"MULAI GRATIS"},
+ bulanan:{id:"bulanan",name:"Bulanan",price:20000,per:"per bulan, sekali bayar",days:30,openUntil:30,feats:["Case Hari 1 sampai 30 penuh","Pertarungan boss Hari 30","Pembahasan pola kesalahan","Template Excel tiap case","Nyawa tak terbatas"],cta:"PILIH BULANAN",pop:true,tag:"PALING DIPILIH"},
+ tahunan:{id:"tahunan",name:"Tahunan",price:149000,per:"per tahun, lebih hemat",days:365,openUntil:30,feats:["Semua isi paket bulanan","Boss baru tiap bulan selama setahun","Laporan kelemahan per topik","Harga per bulan paling murah","Nyawa tak terbatas"],cta:"PILIH TAHUNAN"}
 };
 const LS_USERS="arenaneraca_v3_users";
 const LS_SESSION="arenaneraca_v3_session";
@@ -283,16 +285,53 @@ function planOf(m){
  if(m.plan&&m.plan!=="gratis"&&m.planUntil&&new Date(m.planUntil)>new Date())return PLANS[m.plan];
  return PLANS.gratis;
 }
+const HEART_MAX=5;
+const HEART_REFILL_MS=30*60*1000;
+function isPaid(m){return !!m&&planOf(m).id!=="gratis"}
+function refillHearts(m,now){
+ now=now||Date.now();
+ let changed=false;
+ if(m.hearts==null){m.hearts=HEART_MAX;changed=true}
+ if(m.hearts>=HEART_MAX){if(m.hearts!==HEART_MAX||m.heartsAt){m.hearts=HEART_MAX;m.heartsAt=null;changed=true}return changed}
+ if(!m.heartsAt){m.heartsAt=now;return true}
+ const gained=Math.floor((now-m.heartsAt)/HEART_REFILL_MS);
+ if(gained>0){
+  m.hearts=Math.min(HEART_MAX,m.hearts+gained);
+  m.heartsAt=m.hearts>=HEART_MAX?null:m.heartsAt+gained*HEART_REFILL_MS;
+  changed=true;
+ }
+ return changed;
+}
+function nextHeartIn(m,now){
+ now=now||Date.now();
+ if(isPaid(m)||(m.hearts==null?HEART_MAX:m.hearts)>=HEART_MAX)return 0;
+ if(!m.heartsAt)return HEART_REFILL_MS;
+ return Math.max(0,m.heartsAt+HEART_REFILL_MS-now);
+}
+function fmtCountdown(ms){
+ const sec=Math.max(0,Math.ceil(ms/1000));
+ const mm=String(Math.floor(sec/60)).padStart(2,"0");
+ const ss=String(sec%60).padStart(2,"0");
+ return mm+":"+ss;
+}
+function heartChipText(m){return isPaid(m)?"❤️ ∞":"❤️ "+(m.hearts==null?HEART_MAX:m.hearts)}
+function heartNoteText(m){
+ if(isPaid(m))return "Nyawa tak terbatas";
+ if((m.hearts==null?HEART_MAX:m.hearts)>=HEART_MAX)return "Nyawa penuh 5";
+ return "Nyawa berikutnya "+fmtCountdown(nextHeartIn(m));
+}
 function levelOf(xp){return Math.floor(xp/300)+1}
 function bossHp(m){if(!m)return 30;const done=Object.keys(m.done||{}).length;return Math.max(0,30-done)}
 function renderHud(){
  const m=me();const hud=document.getElementById("hud");const link=document.getElementById("authLink");
  if(!m){hud.innerHTML="";link.textContent="Masuk";renderHero(30);renderMap();return}
  const plan=planOf(m);
+ if(refillHearts(m))saveMe(m);
  hud.innerHTML=
   '<span class="chip gold">⭐ Lv '+levelOf(m.xp||0)+'</span>'+
   '<span class="chip blue">XP '+(m.xp||0)+'</span>'+
-  '<span class="chip red">❤️ '+(m.hearts==null?5:m.hearts)+'</span>'+
+  '<span class="chip red" id="hudHearts" title="Jawaban salah mengurangi 1 nyawa. Nyawa terisi ulang 1 tiap 30 menit. Paket berbayar nyawa tak terbatas.">'+heartChipText(m)+'</span>'+
+  '<span class="heartnote" id="hudHeartNote">'+heartNoteText(m)+'</span>'+
   '<span class="chip">🔥 '+(m.streak||0)+' hari</span>'+
   '<span class="chip gold">🪙 '+(m.coins||0)+'</span>'+
   '<span class="chip green">'+plan.name+'</span>';
@@ -411,7 +450,7 @@ async function doRegister(){
  const users=loadUsers();
  if(users[email])return fail("Email ini sudah terdaftar di perangkat ini. Silakan masuk.");
  users[email]={name:name,passHash:await hashPass(pass),goal:onboard.goal,level:onboard.level,target:onboard.target,
-  xp:0,coins:0,hearts:5,streak:0,lastDay:"",done:{},answers:{},plan:"gratis",planUntil:"",createdAt:today()};
+  xp:0,coins:0,hearts:5,heartsAt:null,streak:0,lastDay:"",done:{},answers:{},plan:"gratis",planUntil:"",createdAt:today()};
  saveUsers(users);localStorage.setItem(LS_SESSION,email);
  toast("Selamat datang di arena, "+name.split(" ")[0]+"! Gratis 7 harimu aktif.");
  show("home");goMap();
@@ -517,9 +556,11 @@ function renderLesson(day){
  '<h3 style="margin-bottom:12px">Isi angka kuncimu</h3>'+
  '<p class="note" style="margin-bottom:14px">Tulis dalam rupiah tanpa titik dan tanpa koma. Contoh penulisan 28500000.</p>'+
  c.fields.map(f=>'<div class="field"><label>'+f[1]+'</label><input id="f_'+f[0]+'" inputmode="numeric" placeholder="0" value="'+((m.answers&&m.answers[day]&&m.answers[day][f[0]])||"")+'"></div>').join("")+
- '<button class="btn" style="width:100%" onclick="checkLesson('+day+')">⚔️ SERANG DENGAN JAWABANKU</button>'+
+ '<div id="heartGate"></div>'+
+ '<button class="btn" id="attackBtn" style="width:100%" onclick="checkLesson('+day+')">⚔️ SERANG DENGAN JAWABANKU</button>'+
+ '<p class="note" style="text-align:center;margin-top:10px">Jawaban salah mengurangi 1 nyawa. Nyawa terisi ulang 1 tiap 30 menit. Paket Bulanan dan Tahunan nyawa tak terbatas.</p>'+
  '<div class="feedback" id="lessonFeedback"></div>';
- renderLessonBoss();
+ renderLessonBoss();updateHeartGate();
 }
 function renderLessonBoss(){
  const hp=bossHp(me());
@@ -528,9 +569,41 @@ function renderLessonBoss(){
  document.getElementById("lessonSegs").innerHTML=segs;
  document.getElementById("lessonHp").textContent=hp+" / 30";
 }
+function updateHeartGate(){
+ const btn=document.getElementById("attackBtn");
+ const gate=document.getElementById("heartGate");
+ if(!btn||!gate)return;
+ const m=me();if(!m)return;
+ if(refillHearts(m))saveMe(m);
+ if(isPaid(m)||m.hearts>0){
+  btn.disabled=false;
+  btn.textContent="⚔️ SERANG DENGAN JAWABANKU";
+  gate.innerHTML="";
+  return;
+ }
+ btn.disabled=true;
+ btn.textContent="❤️ NYAWA HABIS, TUNGGU "+fmtCountdown(nextHeartIn(m));
+ gate.innerHTML='<div class="feedback bad" style="display:block;margin-bottom:14px">❤️ <b>Nyawamu habis.</b> Kamu tetap bisa membaca case, peta level, dan pembahasan. Jawaban baru bisa dikirim lagi setelah nyawa berikutnya terisi dalam <b>'+fmtCountdown(nextHeartIn(m))+'</b>. Nyawa terisi ulang 1 tiap 30 menit.'+
+ '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">'+
+ '<button class="btn small" onclick="show(\'pricing\')">NAIK PAKET, NYAWA TAK TERBATAS</button>'+
+ '<button class="btn small ghost" onclick="goMap()">KEMBALI KE PETA</button></div></div>';
+}
+function tickHearts(){
+ const m=me();if(!m)return;
+ const changed=refillHearts(m);
+ if(changed)saveMe(m);
+ const chip=document.getElementById("hudHearts");
+ const note=document.getElementById("hudHeartNote");
+ if(chip)chip.textContent=heartChipText(m);
+ if(note)note.textContent=heartNoteText(m);
+ updateHeartGate();
+}
+setInterval(tickHearts,1000);
 function parseNum(v){return parseInt(String(v).replace(/[^0-9]/g,""),10)||0}
 function checkLesson(day){
  const m=me();const c=caseOf(day);
+ if(refillHearts(m))saveMe(m);
+ if(!isPaid(m)&&m.hearts<=0){updateHeartGate();toast("Nyawamu habis. Tunggu isi ulang atau naik paket untuk nyawa tak terbatas.");return}
  let correct=0;const answers={};
  c.fields.forEach(f=>{const v=parseNum(document.getElementById("f_"+f[0]).value);answers[f[0]]=v;if(v===f[2])correct++});
  m.answers=m.answers||{};m.answers[day]=answers;
@@ -540,7 +613,7 @@ function checkLesson(day){
   const first=!(m.done&&m.done[day]);
   m.done=m.done||{};m.done[day]=true;
   if(first){
-   m.xp=(m.xp||0)+c.xp;m.coins=(m.coins||0)+c.coins;m.hearts=Math.min(5,(m.hearts==null?5:m.hearts)+1);
+   m.xp=(m.xp||0)+c.xp;m.coins=(m.coins||0)+c.coins;
    const t=today();
    if(m.lastDay!==t){
     const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
@@ -561,10 +634,20 @@ function checkLesson(day){
    '<button class="btn small ghost" onclick="goMap()">KEMBALI KE PETA</button></div>';
   renderHud();
  }else{
-  m.hearts=Math.max(0,(m.hearts==null?5:m.hearts)-1);saveMe(m);
+  let heartMsg;
+  if(isPaid(m)){
+   heartMsg="Nyawamu tak terbatas karena paket "+planOf(m).name+" aktif, jadi tidak berkurang.";
+   saveMe(m);
+  }else{
+   const wasFull=(m.hearts==null?HEART_MAX:m.hearts)>=HEART_MAX;
+   m.hearts=Math.max(0,(m.hearts==null?HEART_MAX:m.hearts)-1);
+   if(wasFull||!m.heartsAt)m.heartsAt=Date.now();
+   saveMe(m);
+   heartMsg=m.hearts>0?("Nyawamu berkurang satu, tersisa "+m.hearts+". Nyawa berikutnya terisi dalam "+fmtCountdown(nextHeartIn(m))+"."):("Nyawamu habis. Tunggu isi ulang "+fmtCountdown(nextHeartIn(m))+" atau naik paket untuk nyawa tak terbatas.");
+  }
   fb.className="feedback bad";
-  fb.innerHTML="💥 <b>Boss menangkis seranganmu.</b> "+correct+" dari "+c.fields.length+" angka sudah betul, sisanya periksa lagi. Nyawamu berkurang satu, tersisa "+m.hearts+".<br>"+c.explain;
-  renderHud();
+  fb.innerHTML="💥 <b>Boss menangkis seranganmu.</b> "+correct+" dari "+c.fields.length+" angka sudah betul, sisanya periksa lagi. "+heartMsg+"<br>"+c.explain;
+  renderHud();updateHeartGate();
  }
  fb.scrollIntoView({behavior:"smooth",block:"center"});
 }
@@ -649,7 +732,7 @@ function activate(){
  const p=PLANS[matched];
  const until=new Date(Date.now()+p.days*864e5);
  m.plan=matched;m.planUntil=until.toISOString();saveMe(m);
- msg.innerHTML='<div class="ok">🎉 Paket '+p.name+' aktif sampai '+until.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+'. Semua node sampai Hari '+p.openUntil+' terbuka. Selamat bertarung.</div>';
+ msg.innerHTML='<div class="ok">🎉 Paket '+p.name+' aktif sampai '+until.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+'. Semua node sampai Hari '+p.openUntil+' terbuka dan nyawamu tak terbatas. Selamat bertarung.</div>';
  toast("Paket "+p.name+" aktif. Node terkunci sudah terbuka.");
  renderHud();
 }
