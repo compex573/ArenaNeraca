@@ -4,422 +4,657 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Arena Neraca. Latihan Akuntansi Arcade</title>
-<meta name="description" content="Latihan jurnal sampai neraca akhir dengan gaya game arcade. Satu case per hari, serang Raja Neraca, jaga streak kamu.">
+<meta name="description" content="Latihan akuntansi rasa game arcade. Satu case per hari, kalahkan Raja Neraca dalam 30 hari.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
+:root{--bg:#14102e;--bg2:#1d1745;--card:#241d55;--card2:#2c2370;--ink:#fff7e6;--mut:#b9b3e6;--gold:#ffc93c;--gold2:#ff9f1c;--red:#ff5d73;--green:#3ddc84;--blue:#4cc9f0;--line:#3d348b}
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#171233;--panel:#241a4d;--panel2:#2e2170;--ink:#fff7e6;--muted:#cfc4f5;--gold:#ffc93c;--red:#ff5470;--green:#3ddc97;--blue:#4cc9f0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+html{scroll-behavior:smooth}
+body{font-family:Fredoka,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;overflow-x:hidden}
+.pix{font-family:"Press Start 2P",monospace}
 a{color:var(--gold)}
+button{font-family:inherit;cursor:pointer}
 .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
-header{position:sticky;top:0;background:rgba(23,18,51,.94);border-bottom:3px solid var(--gold);z-index:10}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;flex-wrap:wrap}
-.logo{font-weight:900;font-size:1.25rem;letter-spacing:.5px}
-.logo span{color:var(--gold)}
-.nav nav{display:flex;gap:16px;flex-wrap:wrap;font-size:.95rem}
-.nav nav a{color:var(--ink);text-decoration:none;font-weight:600}
-.hero{text-align:center;padding:52px 0 30px}
-.badge{display:inline-block;background:var(--panel2);border:2px solid var(--gold);color:var(--gold);border-radius:999px;padding:4px 14px;font-weight:700;font-size:.85rem}
-h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.12;margin:16px 0 12px}
-h1 .gold{color:var(--gold)}
-.hero p{color:var(--muted);max-width:640px;margin:0 auto 22px;font-size:1.08rem}
-.btn{display:inline-block;background:var(--gold);color:#241a00;border:none;border-radius:12px;padding:14px 26px;font-weight:900;font-size:1.05rem;cursor:pointer;text-decoration:none;box-shadow:0 4px 0 #b8860b}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b8860b}
-.btn.ghost{background:transparent;color:var(--gold);border:2px solid var(--gold);box-shadow:none}
-section{padding:34px 0}
-h2{font-size:clamp(1.5rem,4vw,2.1rem);margin-bottom:8px}
-.sub{color:var(--muted);margin-bottom:20px;max-width:680px}
-.arena{background:linear-gradient(#2b1b5e,#1c1342);border:3px solid var(--panel2);border-radius:20px;padding:18px}
-.bossbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-.bossbar .name{font-weight:900;font-size:1.1rem}
-.hpwrap{flex:1;min-width:180px}
-.hpsegments{display:flex;gap:2px}
-.hpsegments i{flex:1;height:16px;background:var(--red);border-radius:2px}
-.hpsegments i.off{background:#453a75}
-.hptext{font-weight:800;color:var(--red)}
-canvas{width:100%;height:auto;display:block;border-radius:14px;background:#120c2e}
-.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
-.stat{background:var(--panel);border-radius:12px;padding:10px 16px;font-weight:800}
-.stat span{color:var(--gold)}
-.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
-.day{background:var(--panel);border:2px solid var(--panel2);border-radius:12px;padding:10px 4px;text-align:center;font-weight:800;font-size:.9rem}
-.day small{display:block;color:var(--muted);font-weight:600;font-size:.68rem}
-.day.done{background:#14532d;border-color:var(--green)}
-.day.now{border-color:var(--gold);color:var(--gold)}
-.card{background:var(--panel);border:2px solid var(--panel2);border-radius:18px;padding:22px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}}
-table{width:100%;border-collapse:collapse;font-size:.95rem}
-td,th{padding:6px 8px;border-bottom:1px solid var(--panel2);text-align:left}
-td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
-ol,ul{padding-left:22px}
-li{margin:6px 0}
-label{display:block;font-weight:700;margin:12px 0 4px;font-size:.95rem}
-input{width:100%;padding:12px;border-radius:10px;border:2px solid var(--panel2);background:#171233;color:var(--ink);font-size:1rem}
-input.ok{border-color:var(--green)}
-input.bad{border-color:var(--red)}
-.feedback{margin-top:16px;border-radius:12px;padding:14px 16px;display:none}
-.feedback.show{display:block}
-.feedback.win{background:#14532d}
-.feedback.part{background:#5b4a08}
-.feedback.lose{background:#5c1a2a}
-.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-.price{background:var(--panel);border:2px solid var(--panel2);border-radius:18px;padding:24px;text-align:center}
-.price.hot{border-color:var(--gold)}
-.price .amount{font-size:2rem;font-weight:900;color:var(--gold);margin:8px 0}
-.price ul{text-align:left;color:var(--muted);margin:12px 0 18px}
-.note{color:var(--muted);font-size:.9rem;margin-top:14px}
-footer{border-top:2px solid var(--panel2);padding:26px 0 40px;color:var(--muted);font-size:.92rem}
-.floatdmg{position:absolute;font-weight:900;color:var(--gold);font-size:2rem;pointer-events:none;animation:rise 1.4s ease-out forwards;text-shadow:2px 2px 0 #000}
-@keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-90px)}}
-.arenabox{position:relative}
+header{position:sticky;top:0;z-index:50;background:rgba(20,16,46,.94);border-bottom:3px solid var(--line);backdrop-filter:blur(6px)}
+.nav{display:flex;align-items:center;gap:14px;padding:10px 0;flex-wrap:wrap}
+.logo{font-family:"Press Start 2P",monospace;font-size:15px;color:var(--ink);text-decoration:none}
+.logo b{color:var(--gold)}
+.nav nav{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap}
+.nav nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.nav nav a:hover{color:var(--gold)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:3px 11px;font-weight:700;font-size:14px;white-space:nowrap}
+.chip.gold{color:var(--gold)}.chip.red{color:var(--red)}.chip.green{color:var(--green)}.chip.blue{color:var(--blue)}
+.btn{display:inline-block;background:var(--gold);color:#241a00;border:0;border-radius:14px;padding:14px 26px;font-weight:700;font-size:17px;box-shadow:0 5px 0 var(--gold2);text-decoration:none;transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--gold2)}
+.btn:active{transform:translateY(5px);box-shadow:0 0 0 var(--gold2)}
+.btn.ghost{background:transparent;color:var(--ink);border:3px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.btn.small{padding:9px 18px;font-size:15px;border-radius:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.hero{padding:44px 0 30px;text-align:center;background:radial-gradient(900px 420px at 50% -60px,#3a2d8f 0%,transparent 65%)}
+.badge{display:inline-block;background:var(--card);border:2px solid var(--gold);color:var(--gold);border-radius:999px;padding:5px 16px;font-weight:700;font-size:14px;margin-bottom:18px}
+h1{font-size:clamp(32px,6vw,56px);line-height:1.12;font-weight:700;max-width:820px;margin:0 auto 14px}
+h1 .hl{color:var(--gold)}
+.sub{color:var(--mut);font-size:18px;max-width:640px;margin:0 auto 26px}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+.note{color:var(--mut);font-size:14px}
+.scene{max-width:760px;margin:26px auto 6px;background:linear-gradient(#241d55,#191238);border:3px solid var(--line);border-radius:20px;padding:18px 14px 10px;position:relative;overflow:hidden}
+.stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 22%,#fff8 50%,transparent 51%),radial-gradient(2px 2px at 78% 14%,#fff8 50%,transparent 51%),radial-gradient(2px 2px at 55% 30%,#fff6 50%,transparent 51%),radial-gradient(2px 2px at 33% 10%,#fff6 50%,transparent 51%),radial-gradient(2px 2px at 90% 36%,#fff8 50%,transparent 51%)}
+.bossbar{display:flex;align-items:center;gap:10px;position:relative;z-index:2;margin-bottom:6px}
+.bossbar .pix{font-size:11px;color:var(--red)}
+.segs{display:flex;gap:2px;flex:1}
+.seg{height:14px;flex:1;background:var(--red);border-radius:2px}
+.seg.off{background:#3d2b4d}
+.bossbar .hp{font-weight:700;color:var(--red)}
+.stage{position:relative;z-index:2}
+svg.pixel{width:100%;height:auto;display:block;image-rendering:pixelated}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes slash{0%{opacity:0;transform:translate(-30px,10px) rotate(-24deg)}35%{opacity:1}100%{opacity:0;transform:translate(120px,-26px) rotate(14deg)}}
+@keyframes floatup{0%{opacity:0;transform:translateY(8px) scale(.8)}25%{opacity:1}100%{opacity:0;transform:translateY(-64px) scale(1.25)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.knight{animation:bob 1.6s ease-in-out infinite;transform-origin:center}
+.boss.hit{animation:shake .55s ease-in-out}
+.slashline{position:absolute;top:38%;left:34%;width:150px;height:10px;background:linear-gradient(90deg,transparent,#fff,var(--gold));border-radius:6px;opacity:0;pointer-events:none;z-index:5}
+.slashline.go{animation:slash .55s ease-out}
+.dmg{position:absolute;top:16%;right:16%;font-family:"Press Start 2P",monospace;color:var(--gold);font-size:26px;opacity:0;pointer-events:none;z-index:6;text-shadow:3px 3px 0 #7a4a00}
+.dmg.go{animation:floatup 1.15s ease-out}
+section{padding:42px 0}
+h2{font-size:clamp(26px,4vw,38px);text-align:center;margin-bottom:8px}
+.lead{text-align:center;color:var(--mut);max-width:620px;margin:0 auto 28px;font-size:17px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:22px}
+.card .ico{font-size:34px;margin-bottom:10px}
+.card h3{margin-bottom:6px;font-size:20px}
+.card p{color:var(--mut)}
+.stepnum{font-family:"Press Start 2P",monospace;color:var(--gold);font-size:13px;margin-bottom:12px}
+.mapbox{max-width:560px;margin:0 auto;background:linear-gradient(#1d1745,#171136);border:3px solid var(--line);border-radius:22px;padding:26px 10px;position:relative}
+.maphead{text-align:center;margin-bottom:8px}
+.maphead .pix{font-size:12px;color:var(--gold)}
+.pathwrap{position:relative;margin:0 auto}
+.pathwrap svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:4px solid var(--line);background:var(--card2);color:var(--ink);font-family:"Press Start 2P",monospace;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.4);z-index:2}
+.node small{font-family:Fredoka,sans-serif;font-size:10px;font-weight:700;color:var(--mut)}
+.node.done{background:var(--green);border-color:#1f9d5c;color:#06351d}
+.node.done small{color:#06351d}
+.node.active{background:var(--gold);border-color:var(--gold2);color:#241a00;animation:pulse 1.4s ease-in-out infinite}
+.node.active small{color:#6b4a00}
+.node.locked{opacity:.55}
+.node.bossnode{width:84px;height:84px;margin:-42px 0 0 -42px;background:#4a1430;border-color:var(--red);font-size:22px}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;color:var(--mut);font-size:14px;margin-top:14px;font-weight:600}
+.board{max-width:560px;margin:0 auto}
+.brow{display:flex;align-items:center;gap:12px;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.brow .rank{font-family:"Press Start 2P",monospace;color:var(--gold);width:34px}
+.brow .who{flex:1;font-weight:700}
+.brow .who small{display:block;color:var(--mut);font-weight:500}
+.brow.me{border-color:var(--gold)}
+.pricegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;align-items:stretch}
+.plan{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column}
+.plan.pop{border-color:var(--gold);position:relative;transform:scale(1.03)}
+.plan .tag{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:var(--gold);color:#241a00;font-weight:700;border-radius:999px;padding:3px 16px;font-size:14px;white-space:nowrap}
+.plan h3{font-size:21px}
+.plan .amt{font-size:38px;font-weight:700;margin:8px 0 2px}
+.plan .per{color:var(--mut);margin-bottom:14px}
+.plan ul{list-style:none;margin-bottom:20px;flex:1}
+.plan li{padding:5px 0 5px 28px;position:relative;color:var(--mut)}
+.plan li::before{content:"✓";position:absolute;left:2px;color:var(--green);font-weight:700}
+.faq{max-width:720px;margin:0 auto}
+.faq details{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+.faq summary{font-weight:700;cursor:pointer;font-size:17px}
+.faq p{color:var(--mut);margin-top:8px}
+.view{display:none}
+.view.on{display:block}
+.panel{max-width:680px;margin:0 auto;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:28px}
+.panel h2{text-align:left}
+label{display:block;font-weight:700;margin:16px 0 6px}
+input,select{width:100%;background:var(--bg2);border:3px solid var(--line);border-radius:12px;color:var(--ink);padding:13px 15px;font-size:16px;font-family:inherit}
+input:focus,select:focus{outline:2px solid var(--gold)}
+.opts{display:grid;gap:10px;margin-top:8px}
+.opt{background:var(--bg2);border:3px solid var(--line);border-radius:14px;padding:14px 18px;text-align:left;color:var(--ink);font-size:16px;font-weight:600;width:100%}
+.opt.sel{border-color:var(--gold);background:#332a12}
+.progress{height:16px;background:var(--bg2);border:2px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:20px}
+.progress i{display:block;height:100%;background:var(--green);border-radius:999px;transition:width .35s}
+.err{background:#4a1430;border:2px solid var(--red);color:#ffd7dd;border-radius:12px;padding:12px 16px;margin-top:16px;font-weight:600}
+.ok{background:#0d3a24;border:2px solid var(--green);color:#c9f5dd;border-radius:12px;padding:12px 16px;margin-top:16px;font-weight:600}
+table{width:100%;border-collapse:collapse;margin:10px 0 18px}
+td{padding:8px 10px;border-bottom:2px solid var(--line)}
+td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.casebox{background:var(--bg2);border:3px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+.casebox h3{color:var(--gold);margin:14px 0 6px}
+.casebox h3:first-child{margin-top:0}
+.casebox ol{margin-left:22px;color:var(--mut)}
+.casebox li{padding:2px 0}
+.field{margin-bottom:14px}
+.field label{margin-top:0}
+.feedback{border-radius:14px;padding:16px 20px;margin-top:18px;font-weight:600;display:none}
+.feedback.good{display:block;background:#0d3a24;border:3px solid var(--green)}
+.feedback.bad{display:block;background:#4a1430;border:3px solid var(--red)}
+.method{display:flex;gap:12px;align-items:center;background:var(--bg2);border:3px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px;width:100%;color:var(--ink);text-align:left;font-size:16px}
+.method.sel{border-color:var(--gold)}
+.method:disabled{opacity:.5;cursor:not-allowed}
+.method .mname{font-weight:700;flex:1}
+.method .mname small{display:block;color:var(--mut);font-weight:500}
+.copyrow{display:flex;gap:10px;align-items:center;background:var(--bg2);border:3px dashed var(--gold);border-radius:14px;padding:14px 18px;margin:12px 0;flex-wrap:wrap}
+.copyrow .num{font-family:"Press Start 2P",monospace;font-size:17px;color:var(--gold);flex:1}
+.sumrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:2px solid var(--line)}
+.sumrow.total{font-size:20px;font-weight:700;color:var(--gold);border-bottom:0}
+footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;color:var(--mut)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--gold);color:#241a00;font-weight:700;border-radius:14px;padding:13px 24px;z-index:99;transition:transform .3s;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.win{text-align:center;padding:10px 0}
+.win .big{font-size:64px}
+@media(max-width:640px){.plan.pop{transform:none}.nav nav{display:none}.node{width:56px;height:56px;margin:-28px 0 0 -28px}}
 </style>
 </head>
 <body>
-<header>
-<div class="wrap nav">
-<div class="logo">ARENA <span>NERACA</span></div>
+<header><div class="wrap nav">
+<a class="logo" href="#" onclick="show('home');return false">ARENA <b>NERACA</b></a>
+<div class="hud" id="hud"></div>
 <nav>
-<a href="#arena">Arena</a>
-<a href="#case">Case Hari 1</a>
-<a href="#harga">Harga</a>
-<a href="#masuk" id="navLogin">Masuk</a>
+<a href="#" onclick="show('home');return false">Beranda</a>
+<a href="#" onclick="goMap();return false">Peta Level</a>
+<a href="#" onclick="show('board');renderBoard();return false">Peringkat</a>
+<a href="#" onclick="show('pricing');return false">Harga</a>
+<a href="#" id="authLink" onclick="authNav();return false">Masuk</a>
 </nav>
+</div></header>
+<main>
+<div class="view on" id="view-home">
+<div class="hero"><div class="wrap">
+<div class="badge">Gratis 7 hari pertama. Tanpa kartu kredit.</div>
+<h1>Berani menghadapi skill test akuntansi? <span class="hl">Buktikan di arena.</span></h1>
+<p class="sub">Satu case nyata per hari, 15 menit saja. Jurnal, penyesuaian, neraca akhir, rekonsiliasi. Jawaban betul mengayunkan pedang ke Raja Neraca. Tiga puluh hari, satu boss tumbang.</p>
+<div class="cta">
+<button class="btn" onclick="startFlow()">MULAI GRATIS</button>
+<button class="btn ghost" onclick="show('auth')">SAYA SUDAH PUNYA AKUN</button>
 </div>
-</header>
-
-<div class="wrap">
-<div class="hero">
-<span class="badge">Uji pasar. Gratis 7 hari pertama</span>
-<h1>Latihan akuntansi, <span class="gold">rasa game arcade</span></h1>
-<p>Satu case per hari, dari jurnal umum sampai neraca akhir. Jawaban betul memberi damage ke Raja Neraca. Tiga puluh hari, satu boss tumbang, skill jurnalmu naik level.</p>
-<a class="btn" href="#case">Main Case Hari 1</a>
-<a class="btn ghost" href="#harga">Lihat Harga</a>
+<p class="note">Dibuat untuk mahasiswa akuntansi, fresh graduate, dan pejuang CPNS keuangan.</p>
+<div class="scene" id="heroScene">
+<div class="stars"></div>
+<div class="bossbar"><span class="pix">RAJA NERACA</span><div class="segs" id="heroSegs"></div><span class="hp" id="heroHp">30 / 30</span></div>
+<div class="stage" id="heroStage"></div>
+<div class="slashline" id="heroSlash"></div><div class="dmg" id="heroDmg">-1</div>
 </div>
-
-<section id="arena">
-<h2>Arena Kastil</h2>
-<p class="sub">Ksatria pixel kamu menunggu di gerbang kastil. Setiap case yang betul mengayunkan pedang ke Raja Neraca.</p>
-<div class="arena">
-<div class="bossbar">
-<div class="name">RAJA NERACA</div>
-<div class="hpwrap"><div class="hpsegments" id="hpSegments"></div></div>
-<div class="hptext" id="hpText">30 / 30</div>
+<button class="btn small ghost" onclick="heroAttack()">▶ Lihat serangan ksatria</button>
+</div></div>
+<section><div class="wrap">
+<h2>Cara mainnya sesederhana game</h2>
+<p class="lead">Tidak ada video berjam jam. Kamu langsung mengerjakan, langsung tahu salahnya di mana.</p>
+<div class="grid3">
+<div class="card"><div class="stepnum">LANGKAH 1</div><div class="ico">🗺️</div><h3>Buka node hari ini</h3><p>Peta level 30 hari menuntunmu dari jurnal dasar sampai case campuran. Satu node, satu case, selesai.</p></div>
+<div class="card"><div class="stepnum">LANGKAH 2</div><div class="ico">⚔️</div><h3>Kerjakan dan serang</h3><p>Isi angka kunci neraca akhirmu. Betul berarti damage ke boss, XP naik, koin bertambah, streak menyala.</p></div>
+<div class="card"><div class="stepnum">LANGKAH 3</div><div class="ico">🏆</div><h3>Tumbangkan boss-nya</h3><p>Hari ke 30 adalah pertarungan boss. Bulan berikutnya boss baru datang dengan tantangan lebih sulit.</p></div>
+</div></div></section>
+<section style="background:var(--bg2)"><div class="wrap">
+<h2>Yang kamu latih, yang ditanyakan penguji</h2>
+<p class="lead">Materi case diambil dari alur kerja staf keuangan sungguhan.</p>
+<div class="grid3">
+<div class="card"><div class="ico">📒</div><h3>Jurnal umum</h3><p>Transaksi tunai, kredit, pelunasan piutang, dan uang muka jasa yang sering menjebak.</p></div>
+<div class="card"><div class="ico">🧾</div><h3>Jurnal penyesuaian</h3><p>Sewa dibayar di muka, perlengkapan terpakai, penyusutan, gaji terutang, pendapatan diterima di muka.</p></div>
+<div class="card"><div class="ico">🏦</div><h3>Neraca dan rekonsiliasi</h3><p>Menyusun neraca akhir yang seimbang dan mencocokkan saldo buku dengan rekening koran.</p></div>
+</div></div></section>
+<section><div class="wrap">
+<h2>Peta petualanganmu</h2>
+<p class="lead">Node emas adalah levelmu sekarang. Node hijau sudah kamu taklukkan. Gembok terbuka mengikuti paketmu.</p>
+<div class="mapbox">
+<div class="maphead"><span class="pix">KASTIL RAJA NERACA</span></div>
+<div class="pathwrap" id="pathwrap"></div>
+<div class="legend"><span>🟢 Selesai</span><span>🟡 Level sekarang</span><span>🔒 Terkunci</span><span>👑 Boss Hari 30</span></div>
+</div></div></section>
+<section style="background:var(--bg2)"><div class="wrap">
+<h2>Harga yang masuk akal untuk mahasiswa</h2>
+<p class="lead">Mulai gratis. Lanjut berbayar hanya kalau kamu merasakan manfaatnya.</p>
+<div class="pricegrid" id="priceGrid"></div>
+</div></section>
+<section><div class="wrap">
+<h2>Sering ditanyakan</h2>
+<div class="faq">
+<details><summary>Apakah benar benar gratis di awal?</summary><p>Iya. Tujuh hari pertama membuka case Hari 1 sampai 7 tanpa pembayaran apa pun. Kamu hanya perlu membuat akun supaya progresmu tersimpan.</p></details>
+<details><summary>Bagaimana cara membayar paket berbayar?</summary><p>Pilih paket, lalu bayar lewat Dana, GoPay, atau QRIS ke nomor tujuan yang tampil. Kirim bukti bayar lewat tombol WhatsApp yang sudah terisi otomatis. Admin mengaktifkan paketmu dan memberi kode aktivasi.</p></details>
+<details><summary>Progres saya tersimpan di mana?</summary><p>Versi uji pasar ini menyimpan akun dan progres di perangkat yang kamu pakai. Akun server yang bisa dibuka di semua perangkat sedang disiapkan.</p></details>
+<details><summary>Saya sudah mahir, apakah tetap cocok?</summary><p>Case bergerak dari dasar ke campuran yang lebih menantang, dan boss tiap bulan lebih sulit. Kamu bisa melompat lewat node yang sudah terbuka paketmu.</p></details>
+</div></div></section>
+<section style="text-align:center;background:var(--bg2)"><div class="wrap">
+<h2>Raja Neraca menunggu di gerbang kastil</h2>
+<p class="lead">Case pertamamu hanya 15 menit. Darah boss tidak akan berkurang sendiri.</p>
+<button class="btn" onclick="startFlow()">MULAI GRATIS SEKARANG</button>
+</div></section>
 </div>
-<div class="arenabox" id="arenaBox">
-<canvas id="game" width="960" height="420"></canvas>
+<div class="view" id="view-onboard"><section><div class="wrap"><div class="panel" id="onboardPanel"></div></div></section></div>
+<div class="view" id="view-auth"><section><div class="wrap"><div class="panel">
+<h2>Selamat datang kembali, ksatria</h2>
+<p style="color:var(--mut)">Masuk untuk melanjutkan petualangan dan menjaga streak apimu.</p>
+<label>Email</label><input id="loginEmail" type="email" placeholder="nama@email.com" autocomplete="email">
+<label>Kata sandi</label><input id="loginPass" type="password" placeholder="Kata sandimu" autocomplete="current-password">
+<div id="loginErr"></div>
+<button class="btn" style="width:100%;margin-top:20px" onclick="doLogin()">MASUK DAN LANJUT MAIN</button>
+<p class="note" style="text-align:center;margin-top:16px">Belum punya akun? <a href="#" onclick="startFlow();return false">Mulai gratis</a></p>
+</div></div></section></div>
+<div class="view" id="view-lesson"><section><div class="wrap"><div class="panel" id="lessonPanel" style="max-width:760px"></div></div></section></div>
+<div class="view" id="view-board"><section><div class="wrap">
+<h2>Papan peringkat arena</h2>
+<p class="lead">Peringkat pemain yang tersimpan di perangkat ini, diurutkan dari XP tertinggi.</p>
+<div class="board" id="boardList"></div>
+</div></section></div>
+<div class="view" id="view-pricing"><section><div class="wrap">
+<h2>Pilih paketmu</h2>
+<p class="lead">Gratis 7 hari untuk semua pemain baru. Paket berbayar membuka node lanjutan dan pembahasan pola kesalahan.</p>
+<div class="pricegrid" id="priceGrid2"></div>
+<div class="panel" style="margin-top:34px">
+<h2 style="font-size:24px">Sudah membayar? Masukkan kode aktivasi</h2>
+<p style="color:var(--mut)">Kode aktivasi diberikan admin lewat WhatsApp setelah bukti bayarmu diterima.</p>
+<label>Kode aktivasi</label><input id="actCode" placeholder="Contoh AN-BUL-XXXXXX" style="text-transform:uppercase">
+<div id="actMsg"></div>
+<button class="btn" style="width:100%;margin-top:18px" onclick="activate()">AKTIFKAN PAKETKU</button>
 </div>
-<div class="stats">
-<div class="stat">Streak <span id="streak">0 hari</span></div>
-<div class="stat">Case selesai <span id="doneCount">0</span></div>
-<div class="stat">Damage total <span id="dmgTotal">0</span></div>
-<button class="btn ghost" id="replayBtn" type="button">Putar Ulang Serangan</button>
-</div>
-</div>
-</section>
-
-<section>
-<h2>Peta 30 Hari</h2>
-<p class="sub">Satu kotak untuk satu hari. Boss bulan ini bernyawa 30, jadi satu case betul penuh mengurangi satu darah.</p>
-<div class="map" id="dayMap"></div>
-</section>
-
-<section id="case">
-<h2>Case Hari 1. CV Berkah Konsultan</h2>
-<p class="sub">Periode Desember 2026. Kerjakan jurnal umum, jurnal penyesuaian, neraca akhir, dan rekonsiliasi bank. Lalu isi angka kunci di formulir pemeriksaan.</p>
-<div class="grid">
-<div class="card">
-<h3>Neraca Awal 1 Desember 2026</h3>
-<table>
-<tr><td>Kas</td><td>Rp20.000.000</td></tr>
-<tr><td>Piutang Usaha</td><td>Rp5.000.000</td></tr>
-<tr><td>Perlengkapan</td><td>Rp2.000.000</td></tr>
-<tr><td>Sewa Dibayar di Muka</td><td>Rp6.000.000</td></tr>
-<tr><td>Peralatan</td><td>Rp30.000.000</td></tr>
-<tr><td>Akumulasi Penyusutan Peralatan</td><td>Rp6.000.000</td></tr>
-<tr><td>Utang Usaha</td><td>Rp4.000.000</td></tr>
-<tr><td>Modal</td><td>Rp53.000.000</td></tr>
-</table>
-<h3 style="margin-top:18px">Transaksi Desember</h3>
-<ol>
-<li>Pendapatan jasa diterima tunai Rp8.000.000.</li>
-<li>Pendapatan jasa secara kredit Rp4.000.000.</li>
-<li>Bayar gaji karyawan Rp3.000.000.</li>
-<li>Bayar listrik Rp500.000.</li>
-<li>Terima pelunasan piutang Rp3.000.000.</li>
-<li>Beli perlengkapan tunai Rp1.000.000.</li>
-<li>Terima uang muka jasa Rp2.000.000.</li>
-</ol>
-</div>
-<div class="card">
-<h3>Data Penyesuaian 31 Desember</h3>
-<ol>
-<li>Sewa dibayar di muka untuk enam bulan mulai 1 Desember, terpakai satu bulan.</li>
-<li>Perlengkapan tersisa Rp1.800.000.</li>
-<li>Penyusutan peralatan Rp500.000 per bulan.</li>
-<li>Gaji masih harus dibayar Rp750.000.</li>
-<li>Uang muka jasa baru selesai dikerjakan separuh.</li>
-</ol>
-<h3 style="margin-top:18px">Rekonsiliasi Bank</h3>
-<ul>
-<li>Saldo rekening koran Rp29.200.000.</li>
-<li>Setoran dalam perjalanan Rp800.000.</li>
-<li>Cek beredar Rp500.000.</li>
-<li>Saldo buku bank Rp29.700.000.</li>
-<li>Biaya admin bank Rp200.000 belum dicatat.</li>
-</ul>
-<p class="note">Petunjuk pola. Uang muka itu utang dulu, bukan pendapatan. Beban perlengkapan dihitung dari saldo awal tambah pembelian kurang sisa.</p>
-</div>
-</div>
-
-<div class="card" style="margin-top:18px">
-<h3>Formulir Pemeriksaan Angka Kunci</h3>
-<p class="sub">Isi saldo akhir tiap akun dalam rupiah, tanpa titik dan tanpa koma. Contoh penulisan 28500000.</p>
-<form id="answerForm">
-<div class="grid">
-<div>
-<label for="f_kas">Kas akhir</label><input id="f_kas" inputmode="numeric" autocomplete="off">
-<label for="f_piutang">Piutang Usaha akhir</label><input id="f_piutang" inputmode="numeric" autocomplete="off">
-<label for="f_perlengkapan">Perlengkapan akhir</label><input id="f_perlengkapan" inputmode="numeric" autocomplete="off">
-<label for="f_sewa">Sewa Dibayar di Muka akhir</label><input id="f_sewa" inputmode="numeric" autocomplete="off">
-<label for="f_akum">Akumulasi Penyusutan akhir</label><input id="f_akum" inputmode="numeric" autocomplete="off">
-<label for="f_rekon">Saldo rekonsiliasi bank yang seimbang</label><input id="f_rekon" inputmode="numeric" autocomplete="off">
-</div>
-<div>
-<label for="f_utanggaji">Utang Gaji akhir</label><input id="f_utanggaji" inputmode="numeric" autocomplete="off">
-<label for="f_penddimuka">Pendapatan Diterima di Muka akhir</label><input id="f_penddimuka" inputmode="numeric" autocomplete="off">
-<label for="f_pendapatan">Total Pendapatan Jasa Desember</label><input id="f_pendapatan" inputmode="numeric" autocomplete="off">
-<label for="f_beban">Total beban Desember</label><input id="f_beban" inputmode="numeric" autocomplete="off">
-<label for="f_laba">Laba Desember</label><input id="f_laba" inputmode="numeric" autocomplete="off">
-<label for="f_total">Total neraca akhir sisi aset</label><input id="f_total" inputmode="numeric" autocomplete="off">
-</div>
-</div>
-<button class="btn" type="submit" style="margin-top:18px">Periksa dan Serang</button>
-<div class="feedback" id="feedback"></div>
-</form>
-</div>
-</section>
-
-<section id="masuk">
-<h2>Masuk untuk Menyimpan Progres</h2>
-<p class="sub">Versi uji pasar ini memakai login demo. Nama dan email hanya tersimpan di browser kamu sendiri, belum menjadi akun sungguhan di server.</p>
-<div class="card">
-<form id="loginForm">
-<div class="grid">
-<div><label for="loginName">Nama</label><input id="loginName" autocomplete="name" placeholder="Nama panggilan kamu"></div>
-<div><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="email@contoh.com"></div>
-</div>
-<button class="btn" type="submit" style="margin-top:16px">Simpan dan Masuk</button>
-<button class="btn ghost" type="button" id="logoutBtn" style="margin-top:16px">Keluar</button>
-<p class="note" id="loginStatus"></p>
-</form>
-</div>
-</section>
-
-<section id="harga">
-<h2>Harga</h2>
-<p class="sub">Mulai gratis, lanjut berbayar setelah merasakan serunya. Pembayaran belum aktif pada versi uji pasar ini.</p>
-<div class="prices">
-<div class="price">
-<h3>Gratis 7 Hari</h3>
-<div class="amount">Rp0</div>
-<ul>
-<li>Case harian tujuh hari pertama</li>
-<li>Arena dan animasi serangan</li>
-<li>Streak dan peta 30 hari</li>
-</ul>
-<a class="btn" href="#case">Mulai Gratis</a>
-</div>
-<div class="price hot">
-<h3>Bulanan</h3>
-<div class="amount">Rp20.000</div>
-<ul>
-<li>Case harian sebulan penuh</li>
-<li>Boss baru tiap bulan</li>
-<li>Pembahasan pola kesalahan</li>
-<li>Template Excel tiap case</li>
-</ul>
-<button class="btn payBtn" type="button">Bayar Bulanan</button>
-</div>
-<div class="price">
-<h3>Tahunan</h3>
-<div class="amount">Rp149.000</div>
-<ul>
-<li>Semua isi paket bulanan</li>
-<li>Dua belas boss setahun</li>
-<li>Laporan kelemahan per topik</li>
-<li>Harga per bulan lebih murah</li>
-</ul>
-<button class="btn payBtn" type="button">Bayar Tahunan</button>
-</div>
-</div>
-<p class="note" id="payNote">Tombol pembayaran masih berstatus uji pasar dan belum memproses uang. Klik tombolnya untuk mencatat minat kamu di browser ini.</p>
-</section>
-
-<footer>
-<p>Arena Neraca versi uji pasar. Login masih demo lokal dan pembayaran belum aktif. Progres tersimpan di browser perangkat ini.</p>
-</footer>
-</div>
-
+</div></section></div>
+<div class="view" id="view-checkout"><section><div class="wrap"><div class="panel" id="checkoutPanel"></div></div></section></div>
+</main>
+<footer><div class="wrap">
+<p class="pix" style="font-size:12px;color:var(--gold);margin-bottom:10px">ARENA NERACA</p>
+<p>Latihan akuntansi rasa game arcade. Satu case per hari, satu boss per bulan.</p>
+<p style="margin-top:8px">Versi uji pasar. Akun tersimpan di perangkat ini.</p>
+</div></footer>
+<div class="toast" id="toast"></div>
 <script>
-var KEY={kas:28500000,piutang:6000000,perlengkapan:1800000,sewa:5000000,akum:6500000,rekon:29500000,utanggaji:750000,penddimuka:1000000,pendapatan:13000000,beban:6950000,laba:6050000,total:64800000};
-var state=JSON.parse(localStorage.getItem("arenaneraca")||"{}");
-if(!state.hp&&state.hp!==0){state={hp:30,streak:0,done:0,dmg:0,day1:false,lastDmg:0}}
-function save(){localStorage.setItem("arenaneraca",JSON.stringify(state))}
-function renderStats(){
-  document.getElementById("hpText").textContent=state.hp+" / 30";
-  var seg=document.getElementById("hpSegments");seg.innerHTML="";
-  for(var i=0;i<30;i++){var el=document.createElement("i");if(i>=Math.round(state.hp)){el.className="off"}seg.appendChild(el)}
-  document.getElementById("streak").textContent=state.streak+" hari";
-  document.getElementById("doneCount").textContent=state.done;
-  document.getElementById("dmgTotal").textContent=String(state.dmg).replace(".",",");
-  var map=document.getElementById("dayMap");map.innerHTML="";
-  for(var d=1;d<=30;d++){
-    var box=document.createElement("div");
-    box.className="day"+(d===1&&state.day1?" done":d===1?" now":"");
-    box.innerHTML=d+"<small>"+(d===1?(state.day1?"selesai":"hari ini"):"terkunci")+"</small>";
-    map.appendChild(box);
+"use strict";
+const PAY_NUMBER="082286113009";
+const WA_NUMBER="6282286113009";
+const PLANS={
+ gratis:{id:"gratis",name:"Gratis 7 Hari",price:0,per:"untuk semua pemain baru",days:7,openUntil:7,feats:["Case Hari 1 sampai 7","Arena dan animasi serangan","XP, streak, dan peta level","Pembahasan dasar tiap case"],cta:"MULAI GRATIS"},
+ bulanan:{id:"bulanan",name:"Bulanan",price:20000,per:"per bulan, sekali bayar",days:30,openUntil:30,feats:["Case Hari 1 sampai 30 penuh","Pertarungan boss Hari 30","Pembahasan pola kesalahan","Template Excel tiap case"],cta:"PILIH BULANAN",pop:true,tag:"PALING DIPILIH"},
+ tahunan:{id:"tahunan",name:"Tahunan",price:149000,per:"per tahun, lebih hemat",days:365,openUntil:30,feats:["Semua isi paket bulanan","Boss baru tiap bulan selama setahun","Laporan kelemahan per topik","Harga per bulan paling murah"],cta:"PILIH TAHUNAN"}
+};
+const LS_USERS="arenaneraca_v3_users";
+const LS_SESSION="arenaneraca_v3_session";
+function loadUsers(){try{return JSON.parse(localStorage.getItem(LS_USERS)||"{}")}catch(e){return{}}}
+function saveUsers(u){localStorage.setItem(LS_USERS,JSON.stringify(u))}
+function me(){const e=localStorage.getItem(LS_SESSION);if(!e)return null;const u=loadUsers();return u[e]?Object.assign({email:e},u[e]):null}
+function saveMe(m){const u=loadUsers();const email=m.email;const copy=Object.assign({},m);delete copy.email;u[email]=copy;saveUsers(u)}
+function rp(n){return "Rp"+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,".")}
+function today(){return new Date().toISOString().slice(0,10)}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)}
+function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));document.getElementById("view-"+id).classList.add("on");window.scrollTo({top:0,behavior:"smooth"});renderHud()}
+function goMap(){show("home");setTimeout(()=>{document.getElementById("pathwrap").scrollIntoView({behavior:"smooth",block:"center"})},80)}
+async function hashPass(p){const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("arenaneraca|"+p));return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("")}
+function planOf(m){
+ if(!m)return PLANS.gratis;
+ if(m.plan&&m.plan!=="gratis"&&m.planUntil&&new Date(m.planUntil)>new Date())return PLANS[m.plan];
+ return PLANS.gratis;
+}
+function levelOf(xp){return Math.floor(xp/300)+1}
+function bossHp(m){if(!m)return 30;const done=Object.keys(m.done||{}).length;return Math.max(0,30-done)}
+function renderHud(){
+ const m=me();const hud=document.getElementById("hud");const link=document.getElementById("authLink");
+ if(!m){hud.innerHTML="";link.textContent="Masuk";renderHero(30);renderMap();return}
+ const plan=planOf(m);
+ hud.innerHTML=
+  '<span class="chip gold">⭐ Lv '+levelOf(m.xp||0)+'</span>'+
+  '<span class="chip blue">XP '+(m.xp||0)+'</span>'+
+  '<span class="chip red">❤️ '+(m.hearts==null?5:m.hearts)+'</span>'+
+  '<span class="chip">🔥 '+(m.streak||0)+' hari</span>'+
+  '<span class="chip gold">🪙 '+(m.coins||0)+'</span>'+
+  '<span class="chip green">'+plan.name+'</span>';
+ link.textContent="Halo, "+m.name.split(" ")[0]+" · Keluar";
+ renderHero(bossHp(m));renderMap();
+}
+function authNav(){const m=me();if(m){localStorage.removeItem(LS_SESSION);toast("Sampai jumpa lagi, ksatria. Progresmu tersimpan.");show("home")}else show("auth")}
+function pixelScene(){
+ const R=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+ let s='<svg class="pixel" viewBox="0 0 720 300" role="img" aria-label="Ksatria pixel melawan Raja Neraca di gerbang kastil">';
+ s+=R(0,258,720,42,"#2c2370")+R(0,250,720,10,"#3d348b");
+ for(let i=0;i<24;i++)s+=R(i*30+6,272,16,6,"#241d55");
+ s+=R(452,66,220,192,"#3a3178")+R(452,66,220,16,"#4a3f9e");
+ [452,500,548,596,644].forEach(x=>{s+=R(x,38,28,30,"#3a3178")+R(x,38,28,8,"#4a3f9e")});
+ s+=R(532,150,60,108,"#191238")+R(532,150,60,10,"#ffc93c");
+ s+=R(486,104,26,34,"#ffc93c")+R(614,104,26,34,"#ffc93c");
+ s+=R(548,16,8,24,"#8a7dff")+R(556,16,34,14,"#ff5d73");
+ s+='<g class="knight">';
+ s+=R(120,150,44,14,"#c0c8e8")+R(128,164,28,30,"#e8ecff")+R(136,176,12,8,"#14102e");
+ s+=R(112,194,60,52,"#4cc9f0")+R(112,194,60,12,"#2a9dc4")+R(132,206,20,28,"#ffc93c");
+ s+=R(84,200,28,44,"#8a7dff")+R(90,208,16,28,"#ffc93c");
+ s+=R(172,182,14,52,"#c0c8e8")+R(186,158,10,34,"#e8ecff")+R(180,190,24,8,"#ffc93c");
+ s+=R(118,246,20,22,"#3a3178")+R(148,246,20,22,"#3a3178")+R(112,266,28,8,"#14102e")+R(146,266,28,8,"#14102e");
+ s+=R(126,128,32,22,"#ff5d73")+R(150,118,10,16,"#ff5d73");
+ s+='</g><g class="boss" id="bossG">';
+ s+=R(300,96,64,18,"#ffc93c")+[300,322,344].map(x=>R(x,74,14,24,"#ffc93c")).join("");
+ s+=R(296,114,72,52,"#7a4a9e")+R(310,130,12,12,"#ff5d73")+R(342,130,12,12,"#ff5d73")+R(318,152,28,7,"#2a1038");
+ s+=R(284,166,96,84,"#4a1430")+R(284,166,96,14,"#ff5d73")+R(318,190,28,36,"#ffc93c")+R(326,198,12,20,"#4a1430");
+ s+=R(252,176,32,58,"#7a4a9e")+R(380,176,32,58,"#7a4a9e");
+ s+=R(296,250,24,20,"#2a1038")+R(344,250,24,20,"#2a1038");
+ s+='</g></svg>';
+ return s;
+}
+function renderHero(hp){
+ document.getElementById("heroStage").innerHTML=pixelScene();
+ let segs="";for(let i=0;i<30;i++)segs+='<div class="seg'+(i<hp?"":" off")+'"></div>';
+ document.getElementById("heroSegs").innerHTML=segs;
+ document.getElementById("heroHp").textContent=hp+" / 30";
+}
+function heroAttack(){
+ const sl=document.getElementById("heroSlash"),dg=document.getElementById("heroDmg"),boss=document.getElementById("bossG");
+ sl.classList.remove("go");dg.classList.remove("go");if(boss)boss.classList.remove("hit");
+ void sl.offsetWidth;
+ sl.classList.add("go");dg.classList.add("go");if(boss)boss.classList.add("hit");
+}
+function nodeState(m,day){
+ const plan=planOf(m);
+ if(m&&m.done&&m.done[day])return "done";
+ if(day>plan.openUntil)return "locked";
+ const doneCount=m?Object.keys(m.done||{}).length:0;
+ if(day===doneCount+1||!m&&day===1)return "active";
+ return "open";
+}
+function renderMap(){
+ const wrap=document.getElementById("pathwrap");if(!wrap)return;
+ const m=me();const H=30*88+70;wrap.style.height=H+"px";
+ const pts=[];for(let d=1;d<=30;d++){const x=50+34*Math.sin((d-1)*0.85);const y=46+(d-1)*88;pts.push([x,y])}
+ let dAttr="M "+pts.map(p=>(p[0]*5.6).toFixed(0)+" "+p[1]).join(" L ");
+ let html='<svg viewBox="0 0 560 '+H+'" preserveAspectRatio="none"><path d="'+dAttr+'" fill="none" stroke="#3d348b" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 16"/></svg>';
+ for(let d=1;d<=30;d++){
+  const st=nodeState(m,d);const p=pts[d-1];
+  const label=d===30?"👑":(st==="done"?"✓":(st==="locked"?"🔒":d));
+  const sub=d===30?"BOSS":("Hari "+d);
+  html+='<button class="node '+st+(d===30?" bossnode":"")+'" style="left:'+p[0]+'%;top:'+p[1]+'px" onclick="openNode('+d+')" aria-label="Hari '+d+'">'+label+'<small>'+sub+'</small></button>';
+ }
+ wrap.innerHTML=html;
+}
+function renderPrices(){
+ const html=Object.values(PLANS).map(p=>
+  '<div class="plan'+(p.pop?" pop":"")+'">'+(p.tag?'<div class="tag">'+p.tag+'</div>':"")+
+  '<h3>'+p.name+'</h3><div class="amt">'+(p.price===0?"Rp0":rp(p.price))+'</div><div class="per">'+p.per+'</div><ul>'+
+  p.feats.map(f=>"<li>"+f+"</li>").join("")+'</ul>'+
+  '<button class="btn'+(p.pop?"":" ghost")+'" onclick="choosePlan(\''+p.id+'\')">'+p.cta+'</button></div>'
+ ).join("");
+ document.getElementById("priceGrid").innerHTML=html;
+ document.getElementById("priceGrid2").innerHTML=html;
+}
+let onboard={step:0,goal:"",level:"",target:""};
+const QUESTIONS=[
+ {key:"goal",title:"Apa tujuan besarmu, ksatria?",sub:"Jawabanmu menentukan nada latihan dan pengingat harianmu.",opts:[["💼","Lolos skill test kerja","Staf keuangan, akuntan, admin keuangan"],["🎓","Kuat di kuliah akuntansi","Jurnal dan neraca tidak lagi menakutkan"],["🏛️","Persiapan CPNS keuangan","Formasi pengolah data dan keuangan"],["🚀","Membangun bisnis sendiri","Paham laporan keuangan usahaku"]]},
+ {key:"level",title:"Seberapa akrab kamu dengan jurnal?",sub:"Jujur saja. Boss tidak menghakimi, ia hanya menunggu.",opts:[["🌱","Baru mulai","Debit kredit masih terasa asing"],["📒","Sudah bisa dasar","Jurnal umum bisa, penyesuaian ragu"],["⚔️","Cukup mahir","Neraca akhir bisa, ingin lebih cepat"],["👑","Siap tempur","Cari tantangan case campuran"] ]},
+ {key:"target",title:"Berapa menit sehari untuk arena?",sub:"Konsisten mengalahkan lama. Streak apimu menyala dari sini.",opts:[["☕","5 menit santai","Satu case mini sebelum kopi habis"],["🎯","15 menit fokus","Satu case penuh tiap hari"],["🔥","30 menit serius","Case plus pembahasan pola"],["🏆","60 menit tempur","Kejar boss lebih cepat"]]}
+];
+function startFlow(){const m=me();if(m){goMap();toast("Levelmu menunggu, "+m.name.split(" ")[0]+".")}else{onboard={step:0,goal:"",level:"",target:""};show("onboard");renderOnboard()}}
+function renderOnboard(){
+ const p=document.getElementById("onboardPanel");
+ if(onboard.step<3){
+  const q=QUESTIONS[onboard.step];
+  p.innerHTML='<div class="progress"><i style="width:'+((onboard.step+1)/4*100)+'%"></i></div>'+
+  '<p class="pix" style="color:var(--gold);font-size:11px;margin-bottom:10px">PERTANYAAN '+(onboard.step+1)+' DARI 3</p>'+
+  '<h2>'+q.title+'</h2><p style="color:var(--mut)">'+q.sub+'</p><div class="opts">'+
+  q.opts.map(o=>'<button class="opt" onclick="answerQ(\''+q.key+'\',\''+o[1]+'\')">'+o[0]+" "+o[1]+'<br><small style="color:var(--mut)">'+o[2]+'</small></button>').join("")+
+  '</div>';
+ }else{
+  p.innerHTML='<div class="progress"><i style="width:100%"></i></div>'+
+  '<p class="pix" style="color:var(--gold);font-size:11px;margin-bottom:10px">LANGKAH TERAKHIR</p>'+
+  '<h2>Buat akun ksatriamu</h2><p style="color:var(--mut)">Gratis 7 hari langsung aktif. Akun uji pasar ini tersimpan di perangkat ini, akun server menyusul.</p>'+
+  '<label>Nama panggilan</label><input id="regName" placeholder="Namamu" autocomplete="name">'+
+  '<label>Email</label><input id="regEmail" type="email" placeholder="nama@email.com" autocomplete="email">'+
+  '<label>Kata sandi</label><input id="regPass" type="password" placeholder="Minimal 6 karakter" autocomplete="new-password">'+
+  '<div id="regErr"></div>'+
+  '<button class="btn" style="width:100%;margin-top:20px" onclick="doRegister()">BUAT AKUN DAN MAIN</button>'+
+  '<p class="note" style="text-align:center;margin-top:14px">Sudah punya akun? <a href="#" onclick="show(\'auth\');return false">Masuk di sini</a></p>';
+ }
+}
+function answerQ(key,val){onboard[key]=val;onboard.step++;renderOnboard()}
+async function doRegister(){
+ const name=document.getElementById("regName").value.trim();
+ const email=document.getElementById("regEmail").value.trim().toLowerCase();
+ const pass=document.getElementById("regPass").value;
+ const err=document.getElementById("regErr");
+ const fail=m=>{err.innerHTML='<div class="err">'+m+'</div>'};
+ if(name.length<2)return fail("Isi nama panggilanmu dulu ya.");
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return fail("Emailnya sepertinya belum tepat. Cek lagi ya.");
+ if(pass.length<6)return fail("Kata sandi minimal 6 karakter.");
+ const users=loadUsers();
+ if(users[email])return fail("Email ini sudah terdaftar di perangkat ini. Silakan masuk.");
+ users[email]={name:name,passHash:await hashPass(pass),goal:onboard.goal,level:onboard.level,target:onboard.target,
+  xp:0,coins:0,hearts:5,streak:0,lastDay:"",done:{},answers:{},plan:"gratis",planUntil:"",createdAt:today()};
+ saveUsers(users);localStorage.setItem(LS_SESSION,email);
+ toast("Selamat datang di arena, "+name.split(" ")[0]+"! Gratis 7 harimu aktif.");
+ show("home");goMap();
+}
+async function doLogin(){
+ const email=document.getElementById("loginEmail").value.trim().toLowerCase();
+ const pass=document.getElementById("loginPass").value;
+ const err=document.getElementById("loginErr");
+ const users=loadUsers();const u=users[email];
+ if(!u||u.passHash!==await hashPass(pass)){err.innerHTML='<div class="err">Email atau kata sandi belum cocok. Coba lagi ya.</div>';return}
+ localStorage.setItem(LS_SESSION,email);
+ toast("Selamat datang kembali, "+u.name.split(" ")[0]+"!");
+ show("home");goMap();
+}
+</script>
+<script>
+const CASE1={
+ title:"CV Berkah Konsultan",topic:"Case penuh jurnal sampai neraca akhir",xp:100,coins:30,
+ body:'<h3>Neraca awal 1 Desember 2026</h3><table>'+
+ '<tr><td>Kas</td><td>Rp20.000.000</td></tr><tr><td>Piutang Usaha</td><td>Rp5.000.000</td></tr>'+
+ '<tr><td>Perlengkapan</td><td>Rp2.000.000</td></tr><tr><td>Sewa Dibayar di Muka</td><td>Rp6.000.000</td></tr>'+
+ '<tr><td>Peralatan</td><td>Rp30.000.000</td></tr><tr><td>Akumulasi Penyusutan Peralatan</td><td>Rp6.000.000</td></tr>'+
+ '<tr><td>Utang Usaha</td><td>Rp4.000.000</td></tr><tr><td>Modal</td><td>Rp53.000.000</td></tr></table>'+
+ '<h3>Transaksi Desember</h3><ol>'+
+ '<li>Pendapatan jasa diterima tunai Rp8.000.000.</li><li>Pendapatan jasa secara kredit Rp4.000.000.</li>'+
+ '<li>Bayar gaji karyawan Rp3.000.000.</li><li>Bayar listrik Rp500.000.</li>'+
+ '<li>Terima pelunasan piutang Rp3.000.000.</li><li>Beli perlengkapan tunai Rp1.000.000.</li>'+
+ '<li>Terima uang muka jasa Rp2.000.000.</li></ol>'+
+ '<h3>Data penyesuaian 31 Desember</h3><ol>'+
+ '<li>Sewa dibayar di muka untuk enam bulan mulai 1 Desember, terpakai satu bulan.</li>'+
+ '<li>Perlengkapan tersisa Rp1.800.000.</li><li>Penyusutan peralatan Rp500.000 per bulan.</li>'+
+ '<li>Gaji masih harus dibayar Rp750.000.</li><li>Uang muka jasa baru selesai dikerjakan separuh.</li></ol>'+
+ '<h3>Rekonsiliasi bank</h3><ol>'+
+ '<li>Saldo rekening koran Rp29.200.000.</li><li>Setoran dalam perjalanan Rp800.000.</li>'+
+ '<li>Cek beredar Rp500.000.</li><li>Saldo buku bank Rp29.700.000.</li>'+
+ '<li>Biaya admin bank Rp200.000 belum dicatat.</li></ol>'+
+ '<p style="color:var(--mut);margin-top:12px">Petunjuk pola. Uang muka itu utang dulu, bukan pendapatan. Beban perlengkapan dihitung dari saldo awal tambah pembelian kurang sisa.</p>',
+ fields:[
+  ["kas","Kas akhir",28500000],["piutang","Piutang Usaha akhir",6000000],
+  ["perlengkapan","Perlengkapan akhir",1800000],["sewa","Sewa Dibayar di Muka akhir",5000000],
+  ["akum","Akumulasi Penyusutan akhir",6500000],["utangGaji","Utang Gaji",750000],
+  ["pendDimuka","Pendapatan Diterima di Muka",1000000],["pendapatan","Total Pendapatan Jasa",13000000],
+  ["beban","Total beban bulan ini",6950000],["laba","Laba bersih bulan ini",6050000],
+  ["aset","Total aset akhir",64800000],["rekon","Saldo rekonsiliasi yang seimbang",29500000]
+ ],
+ explain:"Kunci polanya, uang muka jasa 2 juta dicatat sebagai utang dulu lalu separuhnya menjadi pendapatan. Beban perlengkapan 1,2 juta dari awal 2 juta tambah beli 1 juta kurang sisa 1,8 juta. Neraca akhir seimbang 78,25 juta dan rekonsiliasi seimbang 29,5 juta."
+};
+const MINI={
+2:{title:"Kas dan Piutang",topic:"Jurnal dasar penerimaan",body:'<p>Kas awal Rp10.000.000. Piutang awal Rp4.000.000.</p><ol><li>Terima pelunasan piutang Rp2.500.000.</li><li>Pendapatan jasa tunai Rp3.000.000.</li><li>Pendapatan jasa kredit Rp1.500.000.</li><li>Bayar beban operasional tunai Rp1.000.000.</li></ol>',fields:[["kas","Kas akhir",14500000],["piutang","Piutang akhir",3000000],["pendapatan","Total pendapatan",4500000]],explain:"Pelunasan piutang menaikkan kas dan menurunkan piutang, bukan pendapatan baru."},
+3:{title:"Perlengkapan Terpakai",topic:"Penyesuaian perlengkapan",body:'<p>Perlengkapan awal Rp3.000.000. Beli perlengkapan tunai Rp1.500.000. Kas awal Rp8.000.000. Sisa perlengkapan akhir bulan Rp2.700.000.</p>',fields:[["beban","Beban perlengkapan",1800000],["perlengkapan","Perlengkapan akhir",2700000],["kas","Kas akhir",6500000]],explain:"Beban perlengkapan sama dengan awal tambah pembelian kurang sisa."},
+4:{title:"Sewa Dibayar di Muka",topic:"Penyesuaian sewa",body:'<p>Pada 1 Oktober dibayar sewa gedung Rp24.000.000 untuk satu tahun. Susun penyesuaian per 31 Desember, tiga bulan terpakai.</p>',fields:[["beban","Beban sewa tiga bulan",6000000],["sewa","Sewa Dibayar di Muka tersisa",18000000],["bulanan","Beban sewa per bulan",2000000]],explain:"Sewa tahunan dibagi 12 bulan, lalu dikali bulan yang sudah terpakai."},
+5:{title:"Gaji Terutang",topic:"Penyesuaian beban akrual",body:'<p>Gaji karyawan Rp6.000.000 per bulan dibayar tiap tanggal 5 bulan berikutnya. Gaji Desember belum dibayar per 31 Desember. Kas awal Rp20.000.000.</p>',fields:[["beban","Beban gaji Desember",6000000],["utang","Utang gaji",6000000],["kas","Kas akhir Desember",20000000]],explain:"Beban diakui saat terjadi, kas baru bergerak saat dibayar Januari."},
+6:{title:"Uang Muka Jasa",topic:"Pendapatan diterima di muka",body:'<p>Terima uang muka jasa Rp5.000.000. Sampai akhir bulan pekerjaan selesai 60 persen. Kas awal Rp7.000.000.</p>',fields:[["pendapatan","Pendapatan yang diakui",3000000],["utang","Pendapatan Diterima di Muka tersisa",2000000],["kas","Kas akhir",12000000]],explain:"Bagian selesai menjadi pendapatan, sisanya tetap utang jasa."},
+7:{title:"Penyusutan Peralatan",topic:"Penyesuaian penyusutan",body:'<p>Peralatan Rp48.000.000, umur manfaat 4 tahun, tanpa nilai sisa. Akumulasi penyusutan awal Rp12.000.000. Hitung penyusutan satu bulan dan saldo akhirnya.</p>',fields:[["beban","Beban penyusutan per bulan",1000000],["akum","Akumulasi penyusutan akhir",13000000],["buku","Nilai buku peralatan",35000000]],explain:"Harga perolehan dibagi 48 bulan. Nilai buku sama dengan harga kurang akumulasi."}
+};
+function mixedCase(day){
+ const kasAwal=8000000+day*250000, pendTunai=2000000+day*100000, pendKredit=1000000+day*50000;
+ const beban=1200000+day*40000, terimaPiutang=600000+day*20000;
+ const kas=kasAwal+pendTunai-beban+terimaPiutang;
+ const pendapatan=pendTunai+pendKredit;
+ const laba=pendapatan-beban;
+ return {title:"Latihan Campuran Hari "+day,topic:"Jurnal dan laba campuran",xp:60,coins:15,
+  body:'<p>Kas awal '+rp(kasAwal)+'. Piutang awal cukup untuk pelunasan di bawah ini.</p><ol>'+
+  '<li>Pendapatan jasa tunai '+rp(pendTunai)+'.</li>'+
+  '<li>Pendapatan jasa kredit '+rp(pendKredit)+'.</li>'+
+  '<li>Bayar beban operasional tunai '+rp(beban)+'.</li>'+
+  '<li>Terima pelunasan piutang '+rp(terimaPiutang)+'.</li></ol>',
+  fields:[["kas","Kas akhir",kas],["pendapatan","Total pendapatan",pendapatan],["laba","Laba bersih",laba]],
+  explain:"Pendapatan kredit menambah pendapatan dan piutang, bukan kas. Pelunasan piutang menambah kas tanpa pendapatan baru."};
+}
+function caseOf(day){
+ if(day===1)return Object.assign({xp:100,coins:30},CASE1);
+ if(MINI[day])return Object.assign({xp:50,coins:12},MINI[day]);
+ return mixedCase(day);
+}
+let currentDay=1;
+function openNode(day){
+ const m=me();
+ if(!m){toast("Buat akun gratis dulu supaya progresmu tersimpan.");startFlow();return}
+ const plan=planOf(m);
+ if(day>plan.openUntil){renderLocked(day,plan);show("lesson");return}
+ currentDay=day;renderLesson(day);show("lesson");
+}
+function renderLocked(day,plan){
+ document.getElementById("lessonPanel").innerHTML=
+ '<div class="win"><div class="big">🔒</div>'+
+ '<p class="pix" style="color:var(--gold);font-size:12px;margin:10px 0">HARI '+day+' TERKUNCI</p>'+
+ '<h2 style="text-align:center">Node ini menunggu paketmu</h2>'+
+ '<p style="color:var(--mut);max-width:460px;margin:10px auto 22px">Paket '+plan.name+' membuka sampai Hari '+plan.openUntil+'. Paket Bulanan membuka seluruh 30 hari termasuk pertarungan boss.</p>'+
+ '<button class="btn" onclick="show(\'pricing\')">LIHAT PAKET</button> '+
+ '<button class="btn ghost" onclick="goMap()">KEMBALI KE PETA</button></div>';
+}
+function renderLesson(day){
+ const m=me();const c=caseOf(day);const done=m.done&&m.done[day];
+ document.getElementById("lessonPanel").innerHTML=
+ '<button class="btn small ghost" onclick="goMap()">← Peta Level</button>'+
+ '<p class="pix" style="color:var(--gold);font-size:11px;margin:18px 0 8px">HARI '+day+' DARI 30 · +'+c.xp+' XP · +'+c.coins+' KOIN</p>'+
+ '<h2>'+c.title+'</h2><p style="color:var(--mut);margin-bottom:16px">'+c.topic+(done?". Node ini sudah kamu taklukkan, main lagi untuk mengasah kecepatan.":"")+'</p>'+
+ '<div class="scene" style="margin:0 0 18px"><div class="stars"></div>'+
+ '<div class="bossbar"><span class="pix">RAJA NERACA</span><div class="segs" id="lessonSegs"></div><span class="hp" id="lessonHp"></span></div>'+
+ '<div class="stage" id="lessonStage"></div><div class="slashline" id="lessonSlash"></div><div class="dmg" id="lessonDmg">-1</div></div>'+
+ '<div class="casebox">'+c.body+'</div>'+
+ '<h3 style="margin-bottom:12px">Isi angka kuncimu</h3>'+
+ '<p class="note" style="margin-bottom:14px">Tulis dalam rupiah tanpa titik dan tanpa koma. Contoh penulisan 28500000.</p>'+
+ c.fields.map(f=>'<div class="field"><label>'+f[1]+'</label><input id="f_'+f[0]+'" inputmode="numeric" placeholder="0" value="'+((m.answers&&m.answers[day]&&m.answers[day][f[0]])||"")+'"></div>').join("")+
+ '<button class="btn" style="width:100%" onclick="checkLesson('+day+')">⚔️ SERANG DENGAN JAWABANKU</button>'+
+ '<div class="feedback" id="lessonFeedback"></div>';
+ renderLessonBoss();
+}
+function renderLessonBoss(){
+ const hp=bossHp(me());
+ document.getElementById("lessonStage").innerHTML=pixelScene();
+ let segs="";for(let i=0;i<30;i++)segs+='<div class="seg'+(i<hp?"":" off")+'"></div>';
+ document.getElementById("lessonSegs").innerHTML=segs;
+ document.getElementById("lessonHp").textContent=hp+" / 30";
+}
+function parseNum(v){return parseInt(String(v).replace(/[^0-9]/g,""),10)||0}
+function checkLesson(day){
+ const m=me();const c=caseOf(day);
+ let correct=0;const answers={};
+ c.fields.forEach(f=>{const v=parseNum(document.getElementById("f_"+f[0]).value);answers[f[0]]=v;if(v===f[2])correct++});
+ m.answers=m.answers||{};m.answers[day]=answers;
+ const fb=document.getElementById("lessonFeedback");
+ const ratio=correct/c.fields.length;
+ if(ratio===1){
+  const first=!(m.done&&m.done[day]);
+  m.done=m.done||{};m.done[day]=true;
+  if(first){
+   m.xp=(m.xp||0)+c.xp;m.coins=(m.coins||0)+c.coins;m.hearts=Math.min(5,(m.hearts==null?5:m.hearts)+1);
+   const t=today();
+   if(m.lastDay!==t){
+    const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+    m.streak=(m.lastDay===y)?(m.streak||0)+1:1;m.lastDay=t;
+   }
   }
+  saveMe(m);
+  const sl=document.getElementById("lessonSlash"),dg=document.getElementById("lessonDmg");
+  sl.classList.remove("go");dg.classList.remove("go");void sl.offsetWidth;sl.classList.add("go");dg.classList.add("go");
+  const boss=document.querySelector("#lessonStage .boss");if(boss)boss.classList.add("hit");
+  setTimeout(renderLessonBoss,650);
+  const next=day<30?day+1:null;
+  fb.className="feedback good";
+  fb.innerHTML="🏆 <b>Serangan kena telak.</b> Semua "+correct+" angka kunci betul. "+c.explain+
+   (first?"<br><b>+"+c.xp+" XP dan +"+c.coins+" koin</b> masuk ke akunmu. Darah Raja Neraca tersisa "+bossHp(m)+" dari 30.":"")+
+   '<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">'+
+   (next?'<button class="btn small" onclick="openNode('+next+')">LANJUT HARI '+next+' →</button>':"")+
+   '<button class="btn small ghost" onclick="goMap()">KEMBALI KE PETA</button></div>';
+  renderHud();
+ }else{
+  m.hearts=Math.max(0,(m.hearts==null?5:m.hearts)-1);saveMe(m);
+  fb.className="feedback bad";
+  fb.innerHTML="💥 <b>Boss menangkis seranganmu.</b> "+correct+" dari "+c.fields.length+" angka sudah betul, sisanya periksa lagi. Nyawamu berkurang satu, tersisa "+m.hearts+".<br>"+c.explain;
+  renderHud();
+ }
+ fb.scrollIntoView({behavior:"smooth",block:"center"});
 }
-var cv=document.getElementById("game"),ctx=cv.getContext("2d");
-var attackT=0,shakeT=0,t0=performance.now();
-function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
-function drawKnight(x,y,swing){
-  var bob=Math.sin(performance.now()/300)*3;
-  y+=bob;
-  px(x+18,y,26,26,"#d9dee8");px(x+24,y+8,14,6,"#2b2b3d");
-  px(x+14,y+26,34,40,"#4cc9f0");px(x+14,y+26,34,8,"#ffc93c");
-  px(x+18,y+66,10,30,"#3a3a55");px(x+36,y+66,10,30,"#3a3a55");
-  px(x+14,y+96,14,8,"#222");px(x+34,y+96,14,8,"#222");
-  px(x-8,y+30,18,36,"#ffc93c");px(x-4,y+38,10,20,"#ff5470");
-  var ang=swing>0?(-1.9+swing*3.2):-0.5;
-  ctx.save();ctx.translate(x+50,y+34);ctx.rotate(ang);
-  px(0,-4,64,8,"#e8ecf5");px(56,-7,10,14,"#ffffff");px(-12,-3,12,6,"#8a5a2b");
-  ctx.restore();
-  px(x+22,y-16,8,16,"#ff5470");
+function renderBoard(){
+ const users=loadUsers();const m=me();
+ const rows=Object.keys(users).map(e=>Object.assign({email:e},users[e])).sort((a,b)=>(b.xp||0)-(a.xp||0));
+ const el=document.getElementById("boardList");
+ if(!rows.length){el.innerHTML='<div class="brow"><div class="who">Belum ada pemain di perangkat ini<small>Jadilah ksatria pertama di arena</small></div></div>';return}
+ el.innerHTML=rows.map((u,i)=>{
+  const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1);
+  return '<div class="brow'+(m&&m.email===u.email?" me":"")+'"><div class="rank">'+medal+'</div>'+
+  '<div class="who">'+u.name+'<small>Level '+levelOf(u.xp||0)+' · '+Object.keys(u.done||{}).length+' node selesai · 🔥 '+(u.streak||0)+' hari</small></div>'+
+  '<div class="chip blue">XP '+(u.xp||0)+'</div></div>';
+ }).join("");
 }
-function drawBoss(x,y,flash){
-  var bob=Math.sin(performance.now()/420+1)*4;
-  y+=bob;
-  var body=flash?"#ffffff":"#7b2d8b",dark=flash?"#ffd6e0":"#4a1a5e";
-  px(x+30,y+18,90,90,body);
-  px(x+42,y-6,66,34,dark);
-  px(x+42,y-22,12,18,"#ffc93c");px(x+69,y-30,12,26,"#ffc93c");px(x+96,y-22,12,18,"#ffc93c");
-  px(x+52,y+34,16,12,"#ffe66d");px(x+84,y+34,16,12,"#ffe66d");
-  px(x+58,y+38,6,6,"#000");px(x+90,y+38,6,6,"#000");
-  px(x+58,y+72,36,8,"#2b0f38");
-  px(x+62,y+72,6,12,"#fff");px(x+84,y+72,6,12,"#fff");
-  px(x+8,y+40,24,60,dark);px(x+118,y+40,24,60,dark);
-  px(x+40,y+108,26,34,dark);px(x+86,y+108,26,34,dark);
-  px(x+58,y+48,36,18,"#ffc93c");px(x+70,y+52,12,10,"#ff5470");
+</script>
+<script>
+let checkout={plan:"bulanan",method:"dana"};
+function uniqueCode(email,planId){
+ let h=0;const s=email+"|"+planId;
+ for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0}
+ return 100+(h%900);
 }
-function draw(){
-  var now=performance.now();
-  ctx.clearRect(0,0,960,420);
-  var grad=ctx.createLinearGradient(0,0,0,420);
-  grad.addColorStop(0,"#241457");grad.addColorStop(1,"#120c2e");
-  ctx.fillStyle=grad;ctx.fillRect(0,0,960,420);
-  ctx.fillStyle="#ffe66d";
-  for(var i=0;i<60;i++){ctx.fillRect((i*167)%960,(i*89)%190,3,3)}
-  px(790,40,54,54,"#f5f0d8");px(806,32,44,44,"#241457");
-  px(600,120,300,220,"#3a2a6e");px(620,80,60,260,"#46347f");px(820,80,60,260,"#46347f");
-  px(614,60,72,24,"#2c1f57");px(814,60,72,24,"#2c1f57");
-  px(700,220,90,120,"#171233");px(716,196,58,30,"#171233");
-  px(640,140,26,36,"#ffe66d");px(836,140,26,36,"#ffe66d");
-  px(730,150,30,42,"#ffe66d");
-  px(0,340,960,80,"#1e1547");px(0,340,960,8,"#3ddc97");
-  for(var g=0;g<24;g++){px(g*42+8,352+(g%3)*18,22,5,"#2c1f57")}
-  var swing=0,flash=false,kx=180;
-  if(attackT>0){
-    var p=1-attackT/900;
-    kx=180+Math.sin(Math.min(p*1.15,1)*Math.PI)*330;
-    swing=Math.max(0,Math.min(1,(p-0.32)/0.4));
-    flash=p>0.55&&p<0.85;
-    attackT-=16;
-    if(attackT<=0){attackT=0}
-  }
-  var bx=560+(flash?(Math.random()*14-7):0);
-  drawBoss(bx,190,flash);
-  drawKnight(kx,225,swing);
-  requestAnimationFrame(draw);
+function activationCode(email,planId){
+ let h=2166136261;const s=email.trim().toLowerCase()+"|"+planId+"|arenaneraca-admin";
+ for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
+ const part=h.toString(36).toUpperCase().padStart(6,"0").slice(-6);
+ return "AN-"+(planId==="tahunan"?"TAH":"BUL")+"-"+part;
 }
-function playAttack(dmg){
-  attackT=900;
-  var box=document.getElementById("arenaBox");
-  var el=document.createElement("div");
-  el.className="floatdmg";
-  el.textContent="-"+String(dmg).replace(".",",");
-  el.style.left="62%";el.style.top="26%";
-  box.appendChild(el);
-  setTimeout(function(){el.remove()},1500);
+function choosePlan(planId){
+ const m=me();
+ if(planId==="gratis"){if(m){toast("Paket gratismu sudah aktif. Selamat bertarung.");goMap()}else startFlow();return}
+ if(!m){toast("Buat akun gratis dulu, lalu pilih paket berbayar.");startFlow();return}
+ checkout={plan:planId,method:"dana"};
+ renderCheckout();show("checkout");
 }
-document.getElementById("replayBtn").addEventListener("click",function(){
-  playAttack(state.lastDmg||1);
-});
-function parseNum(v){return Number(String(v).replace(/[^0-9]/g,""))}
-document.getElementById("answerForm").addEventListener("submit",function(e){
-  e.preventDefault();
-  var fields=Object.keys(KEY),correct=0;
-  fields.forEach(function(f){
-    var input=document.getElementById("f_"+f);
-    var ok=parseNum(input.value)===KEY[f];
-    input.className=ok?"ok":"bad";
-    if(ok){correct++}
-  });
-  var fb=document.getElementById("feedback");
-  var ratio=correct/fields.length;
-  var dmg=ratio===1?1:ratio>=0.7?0.5:0;
-  if(state.day1){dmg=0}
-  if(dmg>0){
-    state.hp=Math.max(0,state.hp-dmg);
-    state.dmg+=dmg;state.lastDmg=dmg;
-    if(!state.day1){state.day1=true;state.done+=1;state.streak=Math.max(state.streak,1)}
-    save();renderStats();
-    document.getElementById("arena").scrollIntoView({behavior:"smooth"});
-    setTimeout(function(){playAttack(dmg)},450);
-  }
-  fb.className="feedback show "+(ratio===1?"win":dmg>0?"part":"lose");
-  if(ratio===1){
-    fb.textContent=state.dmg>0&&dmg===0?"Semua angka kunci betul. Damage Hari 1 sudah tercatat sebelumnya, darah Raja Neraca sekarang "+state.hp+" dari 30.":"Semua angka kunci betul. Damage penuh 1 masuk, darah Raja Neraca turun menjadi "+state.hp+" dari 30. Streak kamu mulai berjalan.";
-  }else if(dmg>0){
-    fb.textContent=correct+" dari "+fields.length+" angka kunci betul. Damage sebagian 0,5 masuk. Kotak merah adalah akun yang perlu dicek lagi, terutama uang muka dan perlengkapan.";
-  }else if(state.day1){
-    fb.textContent=correct+" dari "+fields.length+" angka kunci betul. Case Hari 1 sudah selesai sebelumnya, jadi tidak ada damage tambahan.";
-  }else{
-    fb.textContent=correct+" dari "+fields.length+" angka kunci betul. Belum ada damage. Cek lagi kotak merah, ingat uang muka itu utang dulu dan beban perlengkapan dihitung dari awal tambah pembelian kurang sisa.";
-  }
-});
-function renderLogin(){
-  var user=JSON.parse(localStorage.getItem("arenaneracaUser")||"null");
-  var status=document.getElementById("loginStatus");
-  var nav=document.getElementById("navLogin");
-  if(user){
-    status.textContent="Masuk sebagai "+user.name+" ("+user.email+"). Data ini hanya tersimpan di browser kamu.";
-    nav.textContent="Halo, "+user.name;
-    document.getElementById("loginName").value=user.name;
-    document.getElementById("loginEmail").value=user.email;
-  }else{
-    status.textContent="Belum masuk. Progres tetap tersimpan di browser ini.";
-    nav.textContent="Masuk";
-  }
+function renderCheckout(){
+ const m=me();const p=PLANS[checkout.plan];
+ const code=uniqueCode(m.email,p.id);const total=p.price+code;
+ const methods=[
+  ["dana","💙 Dana","Kirim ke nomor Dana tujuan di bawah"],
+  ["gopay","💚 GoPay","Kirim ke nomor GoPay tujuan di bawah"],
+  ["qris","▦ QRIS lewat Dana","Pindai QRIS Dana pemilik, atau kirim ke nomor Dana tujuan"],
+  ["bri","🏦 Transfer Bank BRI","BRI menyusul, belum bisa dipakai"]
+ ];
+ const waText="Halo admin Arena Neraca, saya sudah membayar paket "+p.name+".\nNama: "+m.name+"\nEmail: "+m.email+"\nPaket: "+p.name+"\nJumlah transfer: "+rp(total)+"\nKode unik: "+code+"\nMetode: "+checkout.method.toUpperCase()+"\nBerikut bukti bayar saya, mohon kode aktivasinya. Terima kasih.";
+ document.getElementById("checkoutPanel").innerHTML=
+ '<button class="btn small ghost" onclick="show(\'pricing\')">← Kembali ke harga</button>'+
+ '<h2 style="margin-top:18px">Pembayaran paket '+p.name+'</h2>'+
+ '<p style="color:var(--mut)">Bayar ke nomor tujuan, lalu konfirmasi lewat WhatsApp. Admin mengaktifkan paketmu setelah bukti bayar diterima.</p>'+
+ '<h3 style="margin:20px 0 10px">1. Pilih metode pembayaran</h3>'+
+ methods.map(x=>'<button class="method'+(checkout.method===x[0]?" sel":"")+'" '+(x[0]==="bri"?"disabled":"")+' onclick="pickMethod(\''+x[0]+'\')"><span class="mname">'+x[1]+'<small>'+x[2]+'</small></span>'+(checkout.method===x[0]?"✅":"")+'</button>').join("")+
+ '<h3 style="margin:20px 0 6px">2. Kirim ke nomor tujuan</h3>'+
+ '<p style="color:var(--mut)">Dana dan GoPay atas nama pemilik Arena Neraca. Untuk QRIS, pindai kode QRIS Dana pemilik atau kirim langsung ke nomor Dana ini.</p>'+
+ '<div class="copyrow"><span class="num">'+PAY_NUMBER+'</span><button class="btn small" onclick="copyText(\''+PAY_NUMBER+'\',\'Nomor tujuan tersalin.\')">SALIN NOMOR</button></div>'+
+ '<h3 style="margin:20px 0 6px">3. Transfer jumlah persis ini</h3>'+
+ '<div class="sumrow"><span>Harga paket '+p.name+'</span><span>'+rp(p.price)+'</span></div>'+
+ '<div class="sumrow"><span>Kode unik pembayaranmu</span><span>'+code+'</span></div>'+
+ '<div class="sumrow total"><span>Total transfer</span><span>'+rp(total)+'</span></div>'+
+ '<p class="note" style="margin:8px 0 4px">Kode unik tiga digit membuat pembayaranmu mudah dikenali admin. Transfer persis sampai digit terakhir ya.</p>'+
+ '<div class="copyrow"><span class="num">'+total+'</span><button class="btn small" onclick="copyText(\''+total+'\',\'Jumlah transfer tersalin.\')">SALIN JUMLAH</button></div>'+
+ '<h3 style="margin:20px 0 10px">4. Konfirmasi lewat WhatsApp</h3>'+
+ '<p style="color:var(--mut);margin-bottom:14px">Tombol ini membuka WhatsApp admin dengan pesan yang sudah terisi nama, email, paket, jumlah, dan kode unikmu. Lampirkan bukti bayar di sana.</p>'+
+ '<a class="btn" style="width:100%;text-align:center" target="_blank" rel="noopener" href="https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(waText)+'">💬 KONFIRMASI PEMBAYARAN</a>'+
+ '<p class="note" style="text-align:center;margin-top:16px">Sudah menerima kode aktivasi dari admin? <a href="#" onclick="show(\'pricing\');return false">Aktifkan di halaman harga</a></p>';
 }
-document.getElementById("loginForm").addEventListener("submit",function(e){
-  e.preventDefault();
-  var name=document.getElementById("loginName").value.trim();
-  var email=document.getElementById("loginEmail").value.trim();
-  if(!name||!email){document.getElementById("loginStatus").textContent="Isi nama dan email dulu ya.";return}
-  localStorage.setItem("arenaneracaUser",JSON.stringify({name:name,email:email}));
-  renderLogin();
-});
-document.getElementById("logoutBtn").addEventListener("click",function(){
-  localStorage.removeItem("arenaneracaUser");renderLogin();
-});
-document.querySelectorAll(".payBtn").forEach(function(btn){
-  btn.addEventListener("click",function(){
-    localStorage.setItem("arenaneracaMinat",btn.textContent);
-    document.getElementById("payNote").textContent="Minat kamu tercatat di browser ini. Pembayaran belum aktif pada versi uji pasar, jadi belum ada uang yang diproses. Paket gratis 7 hari tetap bisa dimainkan sekarang.";
-  });
-});
-renderStats();renderLogin();draw();
+function pickMethod(id){checkout.method=id;renderCheckout()}
+async function copyText(text,msg){
+ try{await navigator.clipboard.writeText(text);toast(msg)}
+ catch(e){
+  const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();
+  document.execCommand("copy");ta.remove();toast(msg);
+ }
+}
+function activate(){
+ const m=me();const msg=document.getElementById("actMsg");
+ if(!m){msg.innerHTML='<div class="err">Masuk atau buat akun dulu, lalu masukkan kode aktivasimu.</div>';return}
+ const code=document.getElementById("actCode").value.trim().toUpperCase();
+ let matched=null;
+ ["bulanan","tahunan"].forEach(pid=>{if(code===activationCode(m.email,pid))matched=pid});
+ if(!matched){msg.innerHTML='<div class="err">Kode belum cocok untuk email akun ini. Pastikan kamu masuk dengan email yang sama saat membayar.</div>';return}
+ const p=PLANS[matched];
+ const until=new Date(Date.now()+p.days*864e5);
+ m.plan=matched;m.planUntil=until.toISOString();saveMe(m);
+ msg.innerHTML='<div class="ok">🎉 Paket '+p.name+' aktif sampai '+until.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+'. Semua node sampai Hari '+p.openUntil+' terbuka. Selamat bertarung.</div>';
+ toast("Paket "+p.name+" aktif. Node terkunci sudah terbuka.");
+ renderHud();
+}
+renderPrices();
+renderHud();
 </script>
 </body>
 </html>
