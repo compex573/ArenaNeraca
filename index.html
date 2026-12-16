@@ -83,6 +83,10 @@ h2{font-size:clamp(26px,4vw,38px);text-align:center;margin-bottom:8px}
 .node.active{background:var(--gold);border-color:var(--gold2);color:#241a00;animation:pulse 1.4s ease-in-out infinite}
 .node.active small{color:#6b4a00}
 .node.locked{opacity:.55}
+.node.seq-locked{background:#332a12;border-color:#8a6d1f;color:#d8c58a}
+.node.pkg-locked{background:#241d55;border-color:var(--line);color:var(--mut)}
+.node.done.bossnode{background:var(--green);border-color:#1f9d5c;color:#06351d}
+.node.active.bossnode{background:var(--gold);border-color:var(--gold2);color:#241a00}
 .node.bossnode{width:84px;height:84px;margin:-42px 0 0 -42px;background:#4a1430;border-color:var(--red);font-size:22px}
 .legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;color:var(--mut);font-size:14px;margin-top:14px;font-weight:600}
 .board{max-width:560px;margin:0 auto}
@@ -198,11 +202,11 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 </div></div></section>
 <section><div class="wrap">
 <h2>Peta petualanganmu</h2>
-<p class="lead">Node emas adalah levelmu sekarang. Node hijau sudah kamu taklukkan. Gembok terbuka mengikuti paketmu.</p>
+<p class="lead">Node emas adalah levelmu sekarang. Node hijau sudah kamu taklukkan dan bisa dimainkan ulang. Node berikutnya terbuka setelah hari sebelumnya selesai betul.</p>
 <div class="mapbox">
 <div class="maphead"><span class="pix">KASTIL RAJA NERACA</span></div>
 <div class="pathwrap" id="pathwrap"></div>
-<div class="legend"><span>🟢 Selesai</span><span>🟡 Level sekarang</span><span>🔒 Terkunci</span><span>👑 Boss Hari 30</span></div>
+<div class="legend"><span>🟢 Selesai</span><span>🟡 Level sekarang</span><span>🔒 Selesaikan hari sebelumnya dulu</span><span>👑 Boss Hari 30</span></div>
 </div></div></section>
 <section style="background:var(--bg2)"><div class="wrap">
 <h2>Harga yang masuk akal untuk mahasiswa</h2>
@@ -215,7 +219,7 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 <details><summary>Apakah benar benar gratis di awal?</summary><p>Iya. Tujuh hari pertama membuka case Hari 1 sampai 7 tanpa pembayaran apa pun. Kamu hanya perlu membuat akun supaya progresmu tersimpan.</p></details>
 <details><summary>Bagaimana cara membayar paket berbayar?</summary><p>Pilih paket, lalu bayar lewat Dana, GoPay, atau QRIS ke nomor tujuan yang tampil. Kirim bukti bayar lewat tombol WhatsApp yang sudah terisi otomatis. Admin mengaktifkan paketmu dan memberi kode aktivasi.</p></details>
 <details><summary>Progres saya tersimpan di mana?</summary><p>Versi uji pasar ini menyimpan akun dan progres di perangkat yang kamu pakai. Akun server yang bisa dibuka di semua perangkat sedang disiapkan.</p></details>
-<details><summary>Saya sudah mahir, apakah tetap cocok?</summary><p>Case bergerak dari dasar ke campuran yang lebih menantang, dan boss tiap bulan lebih sulit. Kamu bisa melompat lewat node yang sudah terbuka paketmu.</p></details>
+<details><summary>Saya sudah mahir, apakah tetap cocok?</summary><p>Case bergerak dari dasar ke campuran yang lebih menantang, dan boss tiap bulan lebih sulit. Node tetap dibuka berurutan supaya alur belajarnya utuh.</p></details>
 </div></div></section>
 <section style="text-align:center;background:var(--bg2)"><div class="wrap">
 <h2>Raja Neraca menunggu di gerbang kastil</h2>
@@ -377,14 +381,21 @@ function heroAttack(){
  void sl.offsetWidth;
  sl.classList.add("go");dg.classList.add("go");if(boss)boss.classList.add("hit");
 }
-function nodeState(m,day){
- const plan=planOf(m);
- if(m&&m.done&&m.done[day])return "done";
- if(day>plan.openUntil)return "locked";
- const doneCount=m?Object.keys(m.done||{}).length:0;
- if(day===doneCount+1||!m&&day===1)return "active";
- return "open";
+function nextOpenDay(m){
+ for(let d=1;d<=30;d++){
+  if(!m||!m.done||!m.done[d])return d;
+ }
+ return null;
 }
+function nodeAccess(m,day){
+ const plan=planOf(m);
+ const next=nextOpenDay(m);
+ if(m&&m.done&&m.done[day])return {state:"done",lock:"",plan:plan,next:next};
+ if(day>plan.openUntil)return {state:"locked",lock:"package",plan:plan,next:next};
+ if(day===next)return {state:"active",lock:"",plan:plan,next:next};
+ return {state:"locked",lock:"sequence",plan:plan,next:next};
+}
+function nodeState(m,day){return nodeAccess(m,day).state}
 function renderMap(){
  const wrap=document.getElementById("pathwrap");if(!wrap)return;
  const m=me();const H=30*88+70;wrap.style.height=H+"px";
@@ -392,10 +403,12 @@ function renderMap(){
  let dAttr="M "+pts.map(p=>(p[0]*5.6).toFixed(0)+" "+p[1]).join(" L ");
  let html='<svg viewBox="0 0 560 '+H+'" preserveAspectRatio="none"><path d="'+dAttr+'" fill="none" stroke="#3d348b" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 16"/></svg>';
  for(let d=1;d<=30;d++){
-  const st=nodeState(m,d);const p=pts[d-1];
-  const label=d===30?"👑":(st==="done"?"✓":(st==="locked"?"🔒":d));
+  const access=nodeAccess(m,d);const st=access.state;const p=pts[d-1];
+  const label=st==="done"?"✓":(st==="locked"?"🔒":(d===30?"👑":d));
   const sub=d===30?"BOSS":("Hari "+d);
-  html+='<button class="node '+st+(d===30?" bossnode":"")+'" style="left:'+p[0]+'%;top:'+p[1]+'px" onclick="openNode('+d+')" aria-label="Hari '+d+'">'+label+'<small>'+sub+'</small></button>';
+  const lockClass=access.lock==="sequence"?" seq-locked":(access.lock==="package"?" pkg-locked":"");
+  const stateText=st==="done"?"sudah selesai dan bisa dimainkan ulang":(st==="active"?"level sekarang":(access.lock==="sequence"?"terkunci, selesaikan Hari "+access.next+" dulu":"terkunci paket"));
+  html+='<button class="node '+st+lockClass+(d===30?" bossnode":"")+'" style="left:'+p[0]+'%;top:'+p[1]+'px" onclick="openNode('+d+')" aria-label="Hari '+d+', '+stateText+'" title="Hari '+d+', '+stateText+'">'+label+'<small>'+sub+'</small></button>';
  }
  wrap.innerHTML=html;
 }
@@ -529,22 +542,35 @@ function caseOf(day){
 let currentDay=1;
 function openNode(day){
  const m=me();
+ const access=nodeAccess(m,day);
+ if(access.state==="locked"){renderLocked(day,access.plan,access.lock,access.next);show("lesson");return}
  if(!m){toast("Buat akun gratis dulu supaya progresmu tersimpan.");startFlow();return}
- const plan=planOf(m);
- if(day>plan.openUntil){renderLocked(day,plan);show("lesson");return}
  currentDay=day;renderLesson(day);show("lesson");
 }
-function renderLocked(day,plan){
+function renderLocked(day,plan,lock,next){
+ if(lock==="sequence"){
+  document.getElementById("lessonPanel").innerHTML=
+  '<div class="win"><div class="big">🔒</div>'+
+  '<p class="pix" style="color:var(--gold);font-size:12px;margin:10px 0">HARI '+day+' TERKUNCI URUTAN</p>'+
+  '<h2 style="text-align:center">Selesaikan Hari '+next+' dulu</h2>'+
+  '<p style="color:var(--mut);max-width:460px;margin:10px auto 22px">Node Hari '+day+' terbuka setelah Hari '+next+' selesai betul. Paketmu tetap berlaku, urutan levelnya saja yang dijaga.</p>'+
+  '<button class="btn" onclick="openNode('+next+')">MAIN HARI '+next+'</button> '+
+  '<button class="btn ghost" onclick="goMap()">KEMBALI KE PETA</button></div>';
+  return;
+ }
  document.getElementById("lessonPanel").innerHTML=
  '<div class="win"><div class="big">🔒</div>'+
- '<p class="pix" style="color:var(--gold);font-size:12px;margin:10px 0">HARI '+day+' TERKUNCI</p>'+
+ '<p class="pix" style="color:var(--gold);font-size:12px;margin:10px 0">HARI '+day+' TERKUNCI PAKET</p>'+
  '<h2 style="text-align:center">Node ini menunggu paketmu</h2>'+
- '<p style="color:var(--mut);max-width:460px;margin:10px auto 22px">Paket '+plan.name+' membuka sampai Hari '+plan.openUntil+'. Paket Bulanan membuka seluruh 30 hari termasuk pertarungan boss.</p>'+
+ '<p style="color:var(--mut);max-width:460px;margin:10px auto 22px">Paket '+plan.name+' membuka sampai Hari '+plan.openUntil+'. Paket Bulanan membuka batas seluruh 30 hari termasuk pertarungan boss. Node tetap terbuka berurutan setelah hari sebelumnya selesai betul.</p>'+
  '<button class="btn" onclick="show(\'pricing\')">LIHAT PAKET</button> '+
  '<button class="btn ghost" onclick="goMap()">KEMBALI KE PETA</button></div>';
 }
 function renderLesson(day){
- const m=me();const c=caseOf(day);const done=m.done&&m.done[day];
+ const m=me();
+ const access=nodeAccess(m,day);
+ if(access.state==="locked"){renderLocked(day,access.plan,access.lock,access.next);return}
+ const c=caseOf(day);const done=m&&m.done&&m.done[day];
  document.getElementById("lessonPanel").innerHTML=
  '<button class="btn small ghost" onclick="goMap()">← Peta Level</button>'+
  '<p class="pix" style="color:var(--gold);font-size:11px;margin:18px 0 8px">HARI '+day+' DARI 30 · +'+c.xp+' XP · +'+c.coins+' KOIN</p>'+
@@ -601,7 +627,14 @@ function tickHearts(){
 setInterval(tickHearts,1000);
 function parseNum(v){return parseInt(String(v).replace(/[^0-9]/g,""),10)||0}
 function checkLesson(day){
- const m=me();const c=caseOf(day);
+ const m=me();
+ const access=nodeAccess(m,day);
+ if(access.state==="locked"){
+  renderLocked(day,access.plan,access.lock,access.next);show("lesson");
+  toast(access.lock==="sequence"?"Selesaikan Hari "+access.next+" dulu.":"Node ini masih terkunci paket.");
+  return;
+ }
+ const c=caseOf(day);
  if(refillHearts(m))saveMe(m);
  if(!isPaid(m)&&m.hearts<=0){updateHeartGate();toast("Nyawamu habis. Tunggu isi ulang atau naik paket untuk nyawa tak terbatas.");return}
  let correct=0;const answers={};
@@ -732,8 +765,8 @@ function activate(){
  const p=PLANS[matched];
  const until=new Date(Date.now()+p.days*864e5);
  m.plan=matched;m.planUntil=until.toISOString();saveMe(m);
- msg.innerHTML='<div class="ok">🎉 Paket '+p.name+' aktif sampai '+until.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+'. Semua node sampai Hari '+p.openUntil+' terbuka dan nyawamu tak terbatas. Selamat bertarung.</div>';
- toast("Paket "+p.name+" aktif. Node terkunci sudah terbuka.");
+ msg.innerHTML='<div class="ok">🎉 Paket '+p.name+' aktif sampai '+until.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+'. Batas paketmu kini sampai Hari '+p.openUntil+'. Node tetap terbuka berurutan dan nyawamu tak terbatas. Selamat bertarung.</div>';
+ toast("Paket "+p.name+" aktif. Selesaikan node berurutan ya.");
  renderHud();
 }
 renderPrices();
