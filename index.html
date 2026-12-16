@@ -1361,8 +1361,12 @@ function uniqueCode(email,planId){
  for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0}
  return 100+(h%900);
 }
-function activationCode(email,planId){
- let h=2166136261;const s=email.trim().toLowerCase()+"|"+planId+"|arenaneraca-admin";
+function activationPeriod(offset){
+ const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+(offset||0));
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+}
+function activationCode(email,planId,period){
+ let h=2166136261;const s=email.trim().toLowerCase()+"|"+planId+"|"+(period||activationPeriod(0))+"|arenaneraca-admin";
  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
  const part=h.toString(36).toUpperCase().padStart(6,"0").slice(-6);
  return "AN-"+(planId==="tahunan"?"TAH":"BUL")+"-"+part;
@@ -1421,10 +1425,13 @@ function activate(){
  if(planOf(m).id==="tahunan"){msg.innerHTML='<div class="ok">Paket Tahunanmu lagi aktif sampai '+planUntilText(m)+'. Nggak perlu aktivasi lagi, benefitnya sudah kepakai di dalam level.</div>';return}
  const code=document.getElementById("actCode").value.trim().toUpperCase();
  let matched=null;
- ["bulanan","tahunan"].forEach(pid=>{if(code===activationCode(m.email,pid))matched=pid});
+ ["bulanan","tahunan"].forEach(pid=>{[0,-1].forEach(off=>{if(code===activationCode(m.email,pid,activationPeriod(off)))matched=pid})});
  if(!matched){msg.innerHTML='<div class="err">Kodenya belum cocok buat email akun ini. Cek lagi, ya. Emailnya harus sama kayak pas kamu bayar.</div>';return}
+ if(!Array.isArray(m.usedActivationCodes))m.usedActivationCodes=[];
+ if(m.usedActivationCodes.indexOf(code)>=0){msg.innerHTML='<div class="err">Kode ini sudah pernah dipakai di akun ini. Satu kode cuma bisa dipakai sekali, ya. Kalau paketmu sudah habis dan mau lanjut, bayar lagi buat dapat kode baru dari admin.</div>';return}
  const p=PLANS[matched];
  const until=new Date(Date.now()+p.days*864e5);
+ m.usedActivationCodes.push(code);
  m.plan=matched;m.planUntil=until.toISOString();saveMe(m);
  msg.innerHTML='<div class="ok">🎉 Paket '+p.name+' sudah aktif sampai '+until.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+'. Sekarang semua level kebuka sampai Level '+p.openUntil+'. Levelnya tetap kebuka berurutan dan nyawamu tidak terbatas. Yuk, lanjut main.</div>';
  toast("Paket "+p.name+" sudah aktif. Beresin levelnya berurutan, ya.");
