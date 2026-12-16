@@ -247,7 +247,7 @@ body.logged-in #salesHero,body.logged-in #salesSteps,body.logged-in #salesTopics
 <h2>Yang sering ditanyain</h2>
 <div class="faq">
 <details><summary>Awalnya beneran gratis?</summary><p>Beneran. 7 level pertama bisa kamu mainin tanpa bayar apa apa, tanpa batas hari. Bikin akun aja biar progresmu kesimpan.</p></details>
-<details><summary>Kalau mau lanjut berbayar, bayarnya gimana?</summary><p>Pilih paketnya, bayar lewat Dana, GoPay, atau QRIS ke nomor yang muncul. Terus kirim bukti bayar lewat tombol WhatsApp, pesannya sudah keisi otomatis. Nanti admin aktifin paketmu dan kasih kode aktivasi.</p></details>
+<details><summary>Kalau mau lanjut berbayar, bayarnya gimana?</summary><p>Pilih paketnya, bayar lewat Dana, GoPay, atau QRIS ke nomor yang muncul. Terus kirim bukti bayar lewat tombol WhatsApp, pesannya sudah keisi otomatis. Nanti admin kasih kode aktivasi khusus paket yang kamu beli, terus kamu aktifin sendiri di laman aktivasi paket itu.</p></details>
 <details><summary>Progresku kesimpan di mana?</summary><p>Akun dan progresmu kesimpan aman di server. Kamu bisa masuk dari HP atau laptop lain dan lanjut dari level terakhir. Emailmu juga kami verifikasi dulu biar nggak ada typo yang bikin akunmu nyangkut.</p></details>
 <details><summary>Aku sudah lumayan bisa, masih cocok nggak?</summary><p>Masih cocok. Case-nya naik pelan pelan dari dasar ke campuran yang lebih seru, sampai lawan boss di Level 30. Level baru ditambah berkala dan levelnya tetap kebuka berurutan biar alurnya enak.</p></details>
 </div></div></section>
@@ -588,13 +588,25 @@ function paketkuHtml(m){
  html+='</div>';
  return html;
 }
-function activationPanelHtml(){
+let activationPlan="bulanan";
+function activationPanelHtml(planId){
+ const p=PLANS[planId];
+ const prefix=planId==="tahunan"?"AN-TAH":"AN-BUL";
  return '<div class="panel" style="margin-top:34px">'+
- '<h2 style="font-size:24px">Sudah bayar? Masukin kode aktivasinya di sini</h2>'+
- '<p style="color:var(--mut)">Kodenya dikasih admin lewat WhatsApp setelah bukti bayarmu diterima.</p>'+
- '<label>Kode aktivasi</label><input id="actCode" placeholder="Contoh AN-BUL-XXXXXX" style="text-transform:uppercase">'+
+ '<h2 style="font-size:24px">Aktivasi paket '+p.name+'</h2>'+
+ '<p style="color:var(--mut)">Laman ini khusus buat paket '+p.name+'. Kode paket lain bakal ditolak di sini, jadi paket yang aktif selalu sesuai yang kamu beli. Kodenya dikasih admin lewat WhatsApp setelah bukti bayarmu diterima.</p>'+
+ '<label>Kode aktivasi '+p.name+'</label><input id="actCode" placeholder="Contoh '+prefix+'-XXXXXX" style="text-transform:uppercase">'+
  '<div id="actMsg"></div>'+
- '<button class="btn" style="width:100%;margin-top:18px" onclick="activate()">AKTIFKAN PAKETKU</button></div>';
+ '<button class="btn" style="width:100%;margin-top:18px" onclick="activate(\''+planId+'\')">AKTIFKAN PAKET '+p.name.toUpperCase()+'</button></div>';
+}
+function setActivationPlan(planId){activationPlan=planId;renderPricing()}
+function activationChooserHtml(){
+ return '<div class="panel" style="margin-top:34px"><h2 style="font-size:24px">Sudah bayar? Pilih paket yang kamu beli</h2>'+
+ '<p style="color:var(--mut)">Aktivasinya dikunci ke paket pilihanmu. Kode Tahunan ditolak di aktivasi Bulanan, begitu juga sebaliknya.</p>'+
+ '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px">'+
+ '<button class="btn'+(activationPlan==="bulanan"?"":" ghost")+'" onclick="setActivationPlan(\'bulanan\')">AKU BELI BULANAN</button>'+
+ '<button class="btn'+(activationPlan==="tahunan"?"":" ghost")+'" onclick="setActivationPlan(\'tahunan\')">AKU BELI TAHUNAN</button></div></div>'+
+ activationPanelHtml(activationPlan);
 }
 function priceCardsHtml(){
  return Object.values(PLANS).map(p=>
@@ -629,12 +641,12 @@ function renderPricing(){
  if(isPaid(m)){
   const plan=planOf(m);
   el.innerHTML='<h2>Paketku</h2><p class="lead">Paketmu sudah aktif, jadi nggak ada pilihan paket lagi di sini. Benefitnya kamu pakai langsung di dalam level.</p>'+
-   paketkuHtml(m)+(plan.id==="bulanan"?activationPanelHtml():"");
+   paketkuHtml(m)+(plan.id==="bulanan"?activationPanelHtml("tahunan"):"");
   return;
  }
  el.innerHTML='<h2>Pilih paket yang cocok buat kamu</h2>'+
  '<p class="lead">Semua pemain baru gratis 7 level pertama. Paket berbayar buka semua level, pembahasan pola kesalahan yang muncul tiap kamu jawab, template Excel yang bisa diunduh di tiap case, dan nyawa tidak terbatas. Paket Tahunan dapat laporan kelemahan per topik dari riwayat jawabanmu sendiri. Yang gratis punya 5 nyawa, jawaban salah ngurangin 1, nyawanya nambah lagi 1 tiap 30 menit.</p>'+
- '<div class="pricegrid">'+priceCardsHtml()+'</div>'+activationPanelHtml();
+ '<div class="pricegrid">'+priceCardsHtml()+'</div>'+activationChooserHtml();
 }
 let onboard={step:0,goal:"",level:"",target:""};
 const QUESTIONS=[
@@ -1497,7 +1509,11 @@ function renderCheckout(){
  '<h3 style="margin:20px 0 10px">4. Konfirmasi lewat WhatsApp</h3>'+
  '<p style="color:var(--mut);margin-bottom:14px">Tombol ini buka WhatsApp admin, pesannya sudah keisi nama, email, paket, jumlah, dan kode unikmu. Tinggal lampirin bukti bayarnya di sana.</p>'+
  '<a class="btn" style="width:100%;text-align:center" target="_blank" rel="noopener" href="https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(waText)+'">💬 KONFIRMASI LEWAT WHATSAPP</a>'+
- '<p class="note" style="text-align:center;margin-top:16px">Sudah dapat kode aktivasi dari admin? <a href="#" onclick="renderPricing();show(\'pricing\');return false">'+(isPaid(m)?"Aktifin di Paketku":"Aktifin di halaman harga")+'</a></p>';
+ '<h3 style="margin:26px 0 6px">5. Aktivasi paket '+p.name+'</h3>'+
+ '<p style="color:var(--mut)">Habis admin kasih kode lewat WhatsApp, masukin kodenya di sini. Laman ini khusus paket '+p.name+', kode paket lain ditolak.</p>'+
+ '<label>Kode aktivasi '+p.name+'</label><input id="actCode" placeholder="Contoh '+(p.id==="tahunan"?"AN-TAH":"AN-BUL")+'-XXXXXX" style="text-transform:uppercase">'+
+ '<div id="actMsg"></div>'+
+ '<button class="btn" style="width:100%;margin-top:18px" onclick="activate(\''+p.id+'\')">AKTIFKAN PAKET '+p.name.toUpperCase()+'</button>';
 }
 function pickMethod(id){checkout.method=id;renderCheckout()}
 async function copyText(text,msg){
@@ -1507,15 +1523,21 @@ async function copyText(text,msg){
   document.execCommand("copy");ta.remove();toast(msg);
  }
 }
-async function activate(){
+async function activate(expectedPlan){
  const m=me();const msg=document.getElementById("actMsg");
  if(!m){msg.innerHTML='<div class="err">Masuk atau bikin akun dulu, yuk. Habis itu baru masukin kode aktivasinya.</div>';return}
  if(planOf(m).id==="tahunan"){msg.innerHTML='<div class="ok">Paket Tahunanmu lagi aktif sampai '+planUntilText(m)+'. Nggak perlu aktivasi lagi, benefitnya sudah kepakai di dalam level.</div>';return}
  const code=document.getElementById("actCode").value.trim().toUpperCase();
  if(!code){msg.innerHTML='<div class="err">Isi kode aktivasinya dulu, ya.</div>';return}
+ const wantPrefix=expectedPlan==="tahunan"?"AN-TAH-":"AN-BUL-";
+ if(!code.startsWith(wantPrefix)){
+  const other=expectedPlan==="tahunan"?"Bulanan":"Tahunan";
+  msg.innerHTML='<div class="err">Kode ini bukan kode paket '+PLANS[expectedPlan].name+', jadi ditolak di laman aktivasi '+PLANS[expectedPlan].name+'. Kelihatannya ini kode '+other+'. Minta kode '+PLANS[expectedPlan].name+' yang benar ke admin, ya. Kodemu belum terpakai.</div>';
+  return;
+ }
  if(!sb){msg.innerHTML='<div class="err">Koneksi akun lagi bermasalah. Coba muat ulang halamannya, ya.</div>';return}
  msg.innerHTML='<div class="ok">Sebentar, kodemu lagi dicek ke server.</div>';
- const res=await sb.rpc("activate_arena_plan",{p_code:code});
+ const res=await sb.rpc("activate_arena_plan",{p_code:code,p_expected_plan:expectedPlan});
  if(res.error){msg.innerHTML='<div class="err">Kode aktivasinya belum bisa dicek. Coba lagi sebentar lagi, ya.</div>';return}
  const out=res.data||{};
  if(!out.ok){msg.innerHTML='<div class="err">'+escHtml(out.message||"Kode ini belum cocok. Cek lagi, ya.")+'</div>';return}
