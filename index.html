@@ -1426,7 +1426,8 @@ function activate(){
  const code=document.getElementById("actCode").value.trim().toUpperCase();
  let matched=null;
  ["bulanan","tahunan"].forEach(pid=>{[0,-1].forEach(off=>{if(code===activationCode(m.email,pid,activationPeriod(off)))matched=pid})});
- if(!matched){msg.innerHTML='<div class="err">Kodenya belum cocok buat email akun ini. Cek lagi, ya. Emailnya harus sama kayak pas kamu bayar.</div>';return}
+ if(!matched){msg.innerHTML='<div class="err">Kode ini nggak cocok buat email atau paketmu. Cek lagi, ya. Email dan paketnya harus sama kayak pas kamu bayar.</div>';return}
+ if(planOf(m).id==="bulanan"&&matched!=="tahunan"){msg.innerHTML='<div class="err">Kode ini buat paket Bulanan, jadi nggak bisa dipakai buat naik ke Tahunan. Paket Bulananmu yang lagi aktif tetap jalan, dan kodemu nggak kepakai. Buat naik ke Tahunan, bayar paket Tahunan dulu lalu minta kode Tahunan ke admin.</div>';return}
  if(!Array.isArray(m.usedActivationCodes))m.usedActivationCodes=[];
  if(m.usedActivationCodes.indexOf(code)>=0){msg.innerHTML='<div class="err">Kode ini sudah pernah dipakai di akun ini. Satu kode cuma bisa dipakai sekali, ya. Kalau paketmu sudah habis dan mau lanjut, bayar lagi buat dapat kode baru dari admin.</div>';return}
  const p=PLANS[matched];
