@@ -729,41 +729,392 @@ function patternHtml(day,wrongKeys,showValues){
 function lockedPatternHtml(){
  return '<div class="lockbox">🔒 <b>Pembahasan pola kesalahan</b> ada di paket berbayar. Di sana kamu lihat topik mana yang belum pas, misalnya uang muka, perlengkapan, atau rekonsiliasi, lengkap sama cara hitungnya pakai angka case ini. <a href="#" onclick="renderPricing();show(\'pricing\');return false">Lihat paketnya</a></div>';
 }
-function xmlEsc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
-function sheetXml(name,rows){
- const body=rows.map(r=>"<Row>"+r.map(c=>'<Cell><Data ss:Type="'+(typeof c==="number"?"Number":"String")+'">'+xmlEsc(c)+"</Data></Cell>").join("")+"</Row>").join("");
- return '<Worksheet ss:Name="'+xmlEsc(name)+'"><Table>'+body+"</Table></Worksheet>";
+function xmlEsc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function stripTags(t){return String(t||"").replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim()}
+function parseAmount(t){const m=String(t||"").match(/Rp\s*([\d.]+)/);return m?parseInt(m[1].replace(/\./g,""),10):null}
+function colName(n){let s="";while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s}
+const XL={title:1,subtitle:2,section:3,header:4,text:5,textAlt:6,center:7,centerAlt:8,money:9,moneyAlt:10,input:11,inputText:12,totalLabel:13,totalMoney:14,check:15,note:16,infoLabel:17,infoValue:18,goldSection:19,inputCenter:20};
+function newSheet(name,cols,tab){return {name:name,cols:cols,tab:tab,rows:{},merges:[],freeze:0}}
+function setCell(sh,r,c,v,style,kind){if(!sh.rows[r])sh.rows[r]={h:0,cells:{}};sh.rows[r].cells[c]={v:v,s:style||0,k:kind||(typeof v==="number"?"n":"s")}}
+function setRowH(sh,r,h){if(!sh.rows[r])sh.rows[r]={h:0,cells:{}};sh.rows[r].h=h}
+function mergeCells(sh,r1,c1,r2,c2){sh.merges.push(colName(c1)+r1+":"+colName(c2)+r2)}
+function sheetTitle(sh,day,c,lastCol,sheetLabel){
+ mergeCells(sh,1,1,1,lastCol);setCell(sh,1,1,"ARENA NERACA",XL.title);setRowH(sh,1,34);
+ mergeCells(sh,2,1,2,lastCol);setCell(sh,2,1,"Template Level "+day+"  ·  "+c.title+"  ·  "+sheetLabel,XL.subtitle);setRowH(sh,2,24);
+}
+function sectionRow(sh,r,lastCol,text,gold){
+ mergeCells(sh,r,1,r,lastCol);setCell(sh,r,1,text,gold?XL.goldSection:XL.section);setRowH(sh,r,26);return r+1;
+}
+function headerRow(sh,r,labels){
+ labels.forEach((t,i)=>setCell(sh,r,i+1,t,XL.header));setRowH(sh,r,24);return r+1;
+}
+function buildSoalSheet(day,c){
+ const sh=newSheet("Soal",[9,54,26],"FFC93C");
+ sheetTitle(sh,day,c,3,"Soal");
+ let r=3;
+ setCell(sh,r,1,"Topik",XL.infoLabel);mergeCells(sh,r,2,r,3);setCell(sh,r,2,c.topic,XL.infoValue);setRowH(sh,r,22);r++;
+ setCell(sh,r,1,"Cara pakai",XL.infoLabel);mergeCells(sh,r,2,r,3);setCell(sh,r,2,"Baca soalnya di sheet ini, kerjain jurnalnya di sheet berikutnya, terus isi angka kuncinya di kotak kuning. Semangat, kamu bisa.",XL.infoValue);setRowH(sh,r,34);r++;
+ r++;
+ const blocks=[];
+ const re=/<h3[^>]*>([\s\S]*?)<\/h3>|<table>([\s\S]*?)<\/table>|<ol>([\s\S]*?)<\/ol>|<p[^>]*>([\s\S]*?)<\/p>/gi;
+ let m;
+ while((m=re.exec(c.body))!==null){
+  if(m[1]!==undefined)blocks.push({type:"h",text:stripTags(m[1])});
+  else if(m[2]!==undefined){
+   const rows=[];const rr=/<tr>([\s\S]*?)<\/tr>/gi;let rm;
+   while((rm=rr.exec(m[2]))!==null){
+    const cells=[];const cr=/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi;let cm;
+    while((cm=cr.exec(rm[1]))!==null)cells.push(stripTags(cm[1]));
+    if(cells.length)rows.push(cells);
+   }
+   blocks.push({type:"table",rows:rows});
+  }
+  else if(m[3]!==undefined){
+   const items=[];const ir=/<li[^>]*>([\s\S]*?)<\/li>/gi;let im;
+   while((im=ir.exec(m[3]))!==null)items.push(stripTags(im[1]));
+   blocks.push({type:"list",items:items});
+  }
+  else if(m[4]!==undefined)blocks.push({type:"p",text:stripTags(m[4])});
+ }
+ let sawSection=false;
+ blocks.forEach(b=>{
+  if(b.type==="h"){sawSection=true;r=sectionRow(sh,r,3,b.text);return}
+  if(!sawSection){r=sectionRow(sh,r,3,"Soal case ini");sawSection=true}
+  if(b.type==="table"){
+   r=headerRow(sh,r,["No","Akun","Saldo"]);
+   b.rows.forEach((row,i)=>{
+    const alt=i%2===1;
+    setCell(sh,r,1,i+1,alt?XL.centerAlt:XL.center);
+    setCell(sh,r,2,row[0]||"",alt?XL.textAlt:XL.text);
+    const amt=parseAmount(row[1]);
+    if(amt!==null)setCell(sh,r,3,amt,alt?XL.moneyAlt:XL.money);
+    else setCell(sh,r,3,row[1]||"",alt?XL.textAlt:XL.text);
+    setRowH(sh,r,21);r++;
+   });
+   r++;
+  }else if(b.type==="list"){
+   b.items.forEach((t,i)=>{
+    const alt=i%2===1;
+    setCell(sh,r,1,i+1,alt?XL.centerAlt:XL.center);
+    mergeCells(sh,r,2,r,3);setCell(sh,r,2,t,alt?XL.textAlt:XL.text);
+    setRowH(sh,r,Math.max(21,Math.ceil(t.length/68)*17+6));r++;
+   });
+   r++;
+  }else if(b.type==="p"&&b.text){
+   mergeCells(sh,r,1,r,3);setCell(sh,r,1,b.text,XL.note);
+   setRowH(sh,r,Math.max(30,Math.ceil(b.text.length/92)*17+12));r+=2;
+  }
+ });
+ r=sectionRow(sh,r,3,"Angka kunci yang harus kamu isi",true);
+ r=headerRow(sh,r,["No","Angka kunci","Jawaban kamu"]);
+ c.fields.forEach((f,i)=>{
+  const alt=i%2===1;
+  setCell(sh,r,1,i+1,alt?XL.centerAlt:XL.center);
+  setCell(sh,r,2,f[1],alt?XL.textAlt:XL.text);
+  setCell(sh,r,3,"",XL.input);
+  setRowH(sh,r,22);r++;
+ });
+ r++;
+ mergeCells(sh,r,1,r,3);
+ setCell(sh,r,1,"Sudah keisi semua? Balik ke Arena Neraca, masukin angka kuncinya di level ini, terus serang boss-nya. Dikit lagi.",XL.note);
+ setRowH(sh,r,34);
+ sh.freeze=2;
+ return sh;
+}
+function buildJournalSheet(day,c,name,label,rowCount){
+ const sh=newSheet(name,[16,50,24,24],"3D348B");
+ sheetTitle(sh,day,c,4,label);
+ let r=3;
+ mergeCells(sh,r,1,r,4);
+ setCell(sh,r,1,"Isi jurnalnya di baris kosong. Kotak kuning buat nominalnya, total dan cek seimbangnya kehitung sendiri.",XL.note);
+ setRowH(sh,r,30);r+=2;
+ r=headerRow(sh,r,["Tanggal","Akun","Debit","Kredit"]);
+ const start=r;
+ for(let i=0;i<rowCount;i++){
+  const alt=i%2===1;
+  setCell(sh,r,1,"",XL.inputCenter);
+  setCell(sh,r,2,"",XL.inputText);
+  setCell(sh,r,3,"",XL.input);
+  setCell(sh,r,4,"",XL.input);
+  setRowH(sh,r,21);r++;
+ }
+ const end=r-1;
+ mergeCells(sh,r,1,r,2);setCell(sh,r,1,"Total",XL.totalLabel);
+ setCell(sh,r,3,"SUM(C"+start+":C"+end+")",XL.totalMoney,"f");
+ setCell(sh,r,4,"SUM(D"+start+":D"+end+")",XL.totalMoney,"f");
+ setRowH(sh,r,24);
+ const totalRow=r;r++;
+ mergeCells(sh,r,1,r,2);setCell(sh,r,1,"Cek seimbang",XL.infoLabel);
+ mergeCells(sh,r,3,r,4);
+ setCell(sh,r,3,'IF(AND(C'+totalRow+'=0,D'+totalRow+'=0),"Isi dulu jurnalnya, yuk",IF(C'+totalRow+'=D'+totalRow+',"✓ Seimbang, mantap","Belum seimbang, cek lagi debit kreditnya"))',XL.check,"f");
+ setRowH(sh,r,26);
+ sh.freeze=start-1;
+ return sh;
+}
+function buildNeracaSheet(day,c){
+ const sh=newSheet("Neraca Akhir",[9,50,24,24],"3D348B");
+ sheetTitle(sh,day,c,4,"Neraca Akhir");
+ let r=3;
+ mergeCells(sh,r,1,r,4);
+ setCell(sh,r,1,"Susun saldo akhir tiap akun di sini. Akun debit di kolom Debit, akun kredit di kolom Kredit. Baris kosongnya boleh kamu pakai buat akun tambahan.",XL.note);
+ setRowH(sh,r,34);r+=2;
+ r=headerRow(sh,r,["No","Akun","Debit","Kredit"]);
+ const start=r;
+ const labels=c.fields.map(f=>f[1]);
+ for(let i=0;i<6;i++)labels.push("");
+ labels.forEach((t,i)=>{
+  const alt=i%2===1;
+  setCell(sh,r,1,i+1,alt?XL.centerAlt:XL.center);
+  setCell(sh,r,2,t,XL.inputText);
+  setCell(sh,r,3,"",XL.input);
+  setCell(sh,r,4,"",XL.input);
+  setRowH(sh,r,21);r++;
+ });
+ const end=r-1;
+ mergeCells(sh,r,1,r,2);setCell(sh,r,1,"Total",XL.totalLabel);
+ setCell(sh,r,3,"SUM(C"+start+":C"+end+")",XL.totalMoney,"f");
+ setCell(sh,r,4,"SUM(D"+start+":D"+end+")",XL.totalMoney,"f");
+ setRowH(sh,r,24);
+ const totalRow=r;r++;
+ mergeCells(sh,r,1,r,2);setCell(sh,r,1,"Cek seimbang",XL.infoLabel);
+ mergeCells(sh,r,3,r,4);
+ setCell(sh,r,3,'IF(AND(C'+totalRow+'=0,D'+totalRow+'=0),"Isi dulu neracanya, yuk",IF(C'+totalRow+'=D'+totalRow+',"✓ Seimbang, mantap","Belum seimbang, cek lagi debit kreditnya"))',XL.check,"f");
+ setRowH(sh,r,26);
+ sh.freeze=start-1;
+ return sh;
+}
+function buildRekonSheet(day,c){
+ const sh=newSheet("Rekonsiliasi",[9,54,26],"FFC93C");
+ sheetTitle(sh,day,c,3,"Rekonsiliasi Bank");
+ let r=3;
+ mergeCells(sh,r,1,r,3);
+ setCell(sh,r,1,"Isi nominalnya dari soal di kotak kuning. Total dua sisinya kehitung sendiri, hasil akhirnya harus ketemu di angka yang sama.",XL.note);
+ setRowH(sh,r,34);r+=2;
+ function side(title,rows){
+  r=sectionRow(sh,r,3,title);
+  r=headerRow(sh,r,["No","Keterangan","Jumlah"]);
+  const start=r;
+  rows.forEach((t,i)=>{
+   const alt=i%2===1;
+   setCell(sh,r,1,i+1,alt?XL.centerAlt:XL.center);
+   setCell(sh,r,2,t,alt?XL.textAlt:XL.text);
+   setCell(sh,r,3,"",XL.input);
+   setRowH(sh,r,22);r++;
+  });
+  mergeCells(sh,r,1,r,2);setCell(sh,r,1,"Total "+title.toLowerCase(),XL.totalLabel);
+  const parts=rows.map((t,i)=>(t.indexOf("Dikurang")===0?"-":"+")+"C"+(start+i)).join("");
+  setCell(sh,r,3,parts.replace(/^\+/,""),XL.totalMoney,"f");
+  setRowH(sh,r,24);
+  const totalRow=r;r+=2;
+  return totalRow;
+ }
+ const bankTotal=side("Sisi bank",["Saldo rekening koran","Ditambah setoran dalam perjalanan","Dikurang cek beredar"]);
+ const bookTotal=side("Sisi buku",["Saldo buku bank","Dikurang biaya admin yang belum dicatat"]);
+ mergeCells(sh,r,1,r,2);setCell(sh,r,1,"Cek seimbang",XL.infoLabel);
+ setCell(sh,r,3,'IF(AND(C'+bankTotal+'=0,C'+bookTotal+'=0),"Isi dulu rekonsiliasinya, yuk",IF(C'+bankTotal+'=C'+bookTotal+',"✓ Seimbang, mantap","Belum seimbang, cek lagi dua sisinya"))',XL.check,"f");
+ setRowH(sh,r,30);
+ sh.freeze=2;
+ return sh;
+}
+function sheetToXml(sh){
+ const rowNums=Object.keys(sh.rows).map(Number).sort((a,b)=>a-b);
+ const maxRow=rowNums.length?rowNums[rowNums.length-1]:1;
+ let cols="";
+ sh.cols.forEach((w,i)=>{cols+='<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'});
+ let data="";
+ rowNums.forEach(rn=>{
+  const row=sh.rows[rn];
+  data+='<row r="'+rn+'"'+(row.h?' ht="'+row.h+'" customHeight="1"':"")+">";
+  Object.keys(row.cells).map(Number).sort((a,b)=>a-b).forEach(cn=>{
+   const cell=row.cells[cn];
+   const ref=colName(cn)+rn;
+   if(cell.k==="f")data+='<c r="'+ref+'" s="'+cell.s+'"><f>'+xmlEsc(cell.v)+"</f></c>";
+   else if(cell.k==="n")data+='<c r="'+ref+'" s="'+cell.s+'"><v>'+cell.v+"</v></c>";
+   else if(cell.v==="")data+='<c r="'+ref+'" s="'+cell.s+'"/>';
+   else data+='<c r="'+ref+'" s="'+cell.s+'" t="inlineStr"><is><t xml:space="preserve">'+xmlEsc(cell.v)+"</t></is></c>";
+  });
+  data+="</row>";
+ });
+ const merges=sh.merges.length?'<mergeCells count="'+sh.merges.length+'">'+sh.merges.map(m=>'<mergeCell ref="'+m+'"/>').join("")+"</mergeCells>":"";
+ const freeze=sh.freeze?'<pane ySplit="'+sh.freeze+'" topLeftCell="A'+(sh.freeze+1)+'" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A'+(sh.freeze+1)+'" sqref="A'+(sh.freeze+1)+'"/>':"";
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+ '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+ '<sheetPr><tabColor rgb="FF'+sh.tab+'"/><pageSetUpPr fitToPage="1"/></sheetPr>'+
+ '<dimension ref="A1:'+colName(sh.cols.length)+maxRow+'"/>'+
+ '<sheetViews><sheetView workbookViewId="0" showGridLines="0">'+freeze+"</sheetView></sheetViews>"+
+ '<sheetFormatPr defaultRowHeight="18"/>'+
+ "<cols>"+cols+"</cols>"+
+ "<sheetData>"+data+"</sheetData>"+merges+
+ '<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>'+
+ '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>'+
+ "</worksheet>";
+}
+function xlsxStylesXml(){
+ const fonts=[
+  '<font><sz val="11"/><name val="Calibri"/><color rgb="FF2B2440"/></font>',
+  '<font><b/><sz val="11"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font>',
+  '<font><b/><sz val="17"/><name val="Calibri"/><color rgb="FFFFC93C"/></font>',
+  '<font><b/><sz val="11"/><name val="Calibri"/><color rgb="FF3D348B"/></font>',
+  '<font><b/><sz val="12"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font>',
+  '<font><i/><sz val="10.5"/><name val="Calibri"/><color rgb="FF5B5480"/></font>',
+  '<font><b/><sz val="11"/><name val="Calibri"/><color rgb="FF241A4D"/></font>',
+  '<font><sz val="11"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font>'
+ ];
+ const fills=[
+  '<fill><patternFill patternType="none"/></fill>',
+  '<fill><patternFill patternType="gray125"/></fill>',
+  '<fill><patternFill patternType="solid"><fgColor rgb="FF241A4D"/><bgColor rgb="FF241A4D"/></patternFill></fill>',
+  '<fill><patternFill patternType="solid"><fgColor rgb="FF3D348B"/><bgColor rgb="FF3D348B"/></patternFill></fill>',
+  '<fill><patternFill patternType="solid"><fgColor rgb="FFFFC93C"/><bgColor rgb="FFFFC93C"/></patternFill></fill>',
+  '<fill><patternFill patternType="solid"><fgColor rgb="FFF1EDFF"/><bgColor rgb="FFF1EDFF"/></patternFill></fill>',
+  '<fill><patternFill patternType="solid"><fgColor rgb="FFFFF3C4"/><bgColor rgb="FFFFF3C4"/></patternFill></fill>',
+  '<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/><bgColor rgb="FFFFFFFF"/></patternFill></fill>',
+  '<fill><patternFill patternType="solid"><fgColor rgb="FFE7F8EE"/><bgColor rgb="FFE7F8EE"/></patternFill></fill>'
+ ];
+ const thin='<border><left style="thin"><color rgb="FFD9D2F5"/></left><right style="thin"><color rgb="FFD9D2F5"/></right><top style="thin"><color rgb="FFD9D2F5"/></top><bottom style="thin"><color rgb="FFD9D2F5"/></bottom></border>';
+ const borders=["<border/>",thin];
+ function xf(font,fill,align,numFmt,border){
+  return '<xf numFmtId="'+(numFmt||0)+'" fontId="'+font+'" fillId="'+fill+'" borderId="'+(border||0)+'" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"'+(numFmt?' applyNumberFormat="1"':"")+(border?' applyBorder="1"':"")+"><alignment "+align+'/></xf>';
+ }
+ const left='horizontal="left" vertical="center" wrapText="1" indent="1"';
+ const center='horizontal="center" vertical="center" wrapText="1"';
+ const right='horizontal="right" vertical="center"';
+ const xfs=[
+  xf(0,0,left),
+  xf(2,2,'horizontal="left" vertical="center" indent="1"'),
+  xf(7,3,left),
+  xf(4,3,left),
+  xf(1,3,center,0,1),
+  xf(0,7,left,0,1),
+  xf(0,5,left,0,1),
+  xf(0,7,center,0,1),
+  xf(0,5,center,0,1),
+  xf(0,7,right,164,1),
+  xf(0,5,right,164,1),
+  xf(0,6,right,164,1),
+  xf(0,6,left,0,1),
+  xf(6,4,left,0,1),
+  xf(6,4,right,164,1),
+  xf(6,8,center,0,1),
+  xf(5,5,left,0,1),
+  xf(3,5,left,0,1),
+  xf(0,7,left,0,1),
+  xf(6,4,left),
+  xf(0,6,center,0,1)
+ ];
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+ '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+ '<numFmts count="1"><numFmt numFmtId="164" formatCode="[$-421]&quot;Rp&quot;#,##0"/></numFmts>'+
+ '<fonts count="'+fonts.length+'">'+fonts.join("")+"</fonts>"+
+ '<fills count="'+fills.length+'">'+fills.join("")+"</fills>"+
+ '<borders count="'+borders.length+'">'+borders.join("")+"</borders>"+
+ '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+ '<cellXfs count="'+xfs.length+'">'+xfs.join("")+"</cellXfs>"+
+ '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'+
+ "</styleSheet>";
+}
+const CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(bytes){let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=CRC_TABLE[(c^bytes[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipStore(files){
+ const enc=new TextEncoder();
+ const chunks=[];const central=[];let offset=0;
+ files.forEach(f=>{
+  const name=enc.encode(f.name);
+  const data=typeof f.data==="string"?enc.encode(f.data):f.data;
+  const crc=crc32(data);
+  const local=new DataView(new ArrayBuffer(30));
+  local.setUint32(0,0x04034b50,true);local.setUint16(4,20,true);local.setUint16(6,0x0800,true);
+  local.setUint16(8,0,true);local.setUint16(10,0,true);local.setUint16(12,0x21,true);
+  local.setUint32(14,crc,true);local.setUint32(18,data.length,true);local.setUint32(22,data.length,true);
+  local.setUint16(26,name.length,true);local.setUint16(28,0,true);
+  chunks.push(new Uint8Array(local.buffer),name,data);
+  const cen=new DataView(new ArrayBuffer(46));
+  cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);cen.setUint16(8,0x0800,true);
+  cen.setUint16(10,0,true);cen.setUint16(12,0,true);cen.setUint16(14,0x21,true);
+  cen.setUint32(16,crc,true);cen.setUint32(20,data.length,true);cen.setUint32(24,data.length,true);
+  cen.setUint16(28,name.length,true);cen.setUint32(42,offset,true);
+  central.push(new Uint8Array(cen.buffer),name);
+  offset+=30+name.length+data.length;
+ });
+ let centralSize=0;central.forEach(x=>centralSize+=x.length);
+ const end=new DataView(new ArrayBuffer(22));
+ end.setUint32(0,0x06054b50,true);
+ end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
+ end.setUint32(12,centralSize,true);end.setUint32(16,offset,true);
+ const all=chunks.concat(central,[new Uint8Array(end.buffer)]);
+ let total=0;all.forEach(x=>total+=x.length);
+ const out=new Uint8Array(total);let pos=0;
+ all.forEach(x=>{out.set(x,pos);pos+=x.length});
+ return out;
+}
+function buildTemplateXlsx(day,c){
+ const sheets=[
+  buildSoalSheet(day,c),
+  buildJournalSheet(day,c,"Jurnal Umum","Jurnal Umum",24),
+  buildJournalSheet(day,c,"Jurnal Penyesuaian","Jurnal Penyesuaian",16),
+  buildNeracaSheet(day,c),
+  buildRekonSheet(day,c)
+ ];
+ const sheetTags=sheets.map((s,i)=>'<sheet name="'+xmlEsc(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("");
+ const workbook='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+  '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+  '<workbookPr/><bookViews><workbookView activeTab="0"/></bookViews>'+
+  "<sheets>"+sheetTags+"</sheets>"+
+  '<calcPr calcId="124519" fullCalcOnLoad="1"/></workbook>';
+ const workbookRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+  sheets.map((s,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+
+  '<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+
+  "</Relationships>";
+ const rootRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'+
+  '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>'+
+  '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>'+
+  "</Relationships>";
+ const contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+  '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+  '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+  '<Default Extension="xml" ContentType="application/xml"/>'+
+  '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+  sheets.map((s,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+
+  '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+  '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'+
+  '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>'+
+  "</Types>";
+ const core='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+  '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/">'+
+  "<dc:title>Arena Neraca Template Level "+day+"</dc:title><dc:creator>Arena Neraca</dc:creator></cp:coreProperties>";
+ const app='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+  '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Arena Neraca</Application></Properties>';
+ const files=[
+  {name:"[Content_Types].xml",data:contentTypes},
+  {name:"_rels/.rels",data:rootRels},
+  {name:"docProps/core.xml",data:core},
+  {name:"docProps/app.xml",data:app},
+  {name:"xl/workbook.xml",data:workbook},
+  {name:"xl/_rels/workbook.xml.rels",data:workbookRels},
+  {name:"xl/styles.xml",data:xlsxStylesXml()}
+ ];
+ sheets.forEach((s,i)=>files.push({name:"xl/worksheets/sheet"+(i+1)+".xml",data:sheetToXml(s)}));
+ return zipStore(files);
 }
 function downloadTemplate(day){
  const m=me();
  if(!isPaid(m)){toast("Template Excel ini khusus paket berbayar. Naik paket dulu, yuk.");show("pricing");return}
  const c=caseOf(day);
- const div=document.createElement("div");
- div.innerHTML=c.body.replace(/<\/(p|li|tr|h3)>/gi,"\n");
- const soalLines=div.textContent.split("\n").map(x=>x.trim()).filter(Boolean);
- const soal=[["Arena Neraca, Template Level "+day],["Case",c.title],["Topik",c.topic],[""],["Soal"]].concat(soalLines.map(x=>[x])).concat([[""],["Angka kunci yang harus kamu isi"]]).concat(c.fields.map(f=>[f[1],""]));
- const jurnal=[["Tanggal","Akun","Debit","Kredit"]];
- for(let i=0;i<20;i++)jurnal.push(["","","",""]);
- const penyesuaian=[["Tanggal","Akun","Debit","Kredit"]];
- for(let i=0;i<14;i++)penyesuaian.push(["","","",""]);
- const neraca=[["Akun","Debit","Kredit"]];
- c.fields.forEach(f=>neraca.push([f[1],"",""]));
- for(let i=0;i<8;i++)neraca.push(["","",""]);
- neraca.push(["Total","",""]);
- const rekon=[["Keterangan","Jumlah"],["Saldo rekening koran",""],["Setoran dalam perjalanan",""],["Cek beredar",""],["Saldo buku bank",""],["Biaya admin belum dicatat",""],["Saldo seimbang",""]];
- const xml='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
-  +sheetXml("Soal",soal)+sheetXml("Jurnal Umum",jurnal)+sheetXml("Jurnal Penyesuaian",penyesuaian)+sheetXml("Neraca Akhir",neraca)+sheetXml("Rekonsiliasi",rekon)+"</Workbook>";
- const blob=new Blob([xml],{type:"application/vnd.ms-excel;charset=utf-8"});
+ const bytes=buildTemplateXlsx(day,c);
+ const blob=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
  const a=document.createElement("a");
  a.href=URL.createObjectURL(blob);
- a.download="Template_ArenaNeraca_Level"+day+".xls";
+ a.download="Template_ArenaNeraca_Level"+day+".xlsx";
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
- toast("Template Level "+day+" sudah terunduh. Buka di Excel, kerjain di sana, yuk.");
+ toast("Template Level "+day+" sudah terunduh. Buka di Excel atau WPS, kerjain di sana, yuk.");
 }
 function templateBoxHtml(day){
  const m=me();
- if(isPaid(m))return '<div class="lockbox" style="border-style:solid;border-color:var(--green);color:var(--ink)">📗 <b>Template Excel Level '+day+'</b> siap diunduh. Isinya sheet Soal, Jurnal Umum, Jurnal Penyesuaian, Neraca Akhir, dan Rekonsiliasi, tanpa kunci jawaban.<div style="margin-top:12px"><button class="btn small" onclick="downloadTemplate('+day+')">UNDUH TEMPLATE EXCEL</button></div></div>';
+ if(isPaid(m))return '<div class="lockbox" style="border-style:solid;border-color:var(--green);color:var(--ink)">📗 <b>Template Excel Level '+day+'</b> siap diunduh. Isinya sheet Soal, Jurnal Umum, Jurnal Penyesuaian, Neraca Akhir, dan Rekonsiliasi yang sudah rapi, lengkap sama rumus total dan cek seimbang, tanpa kunci jawaban.<div style="margin-top:12px"><button class="btn small" onclick="downloadTemplate('+day+')">UNDUH TEMPLATE EXCEL</button></div></div>';
  return '<div class="lockbox">🔒 <b>Template Excel tiap case</b> khusus paket berbayar. Isinya sheet Soal, Jurnal Umum, Jurnal Penyesuaian, Neraca Akhir, dan Rekonsiliasi buat case level ini. <a href="#" onclick="renderPricing();show(\'pricing\');return false">Lihat paketnya</a></div>';
 }
 function weaknessBoxHtml(){
