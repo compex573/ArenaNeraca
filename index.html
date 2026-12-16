@@ -178,6 +178,9 @@ body.logged-in #salesHero,body.logged-in #salesSteps,body.logged-in #salesTopics
 .dashcard ul{list-style:none}
 .dashcard li{padding:5px 0 5px 28px;position:relative;color:var(--mut)}
 .dashcard li::before{content:"✓";position:absolute;left:2px;color:var(--green);font-weight:700}
+.avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);background:var(--card)}
+.avatarFallback{width:96px;height:96px;border-radius:50%;border:3px solid var(--gold);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:var(--gold)}
+.navAvatar{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:-7px;margin-right:6px;border:2px solid var(--gold)}
 @media(max-width:640px){.plan.pop{transform:none}.nav nav{display:none}.node{width:56px;height:56px;margin:-28px 0 0 -28px}}
 </style>
 </head>
@@ -191,6 +194,7 @@ body.logged-in #salesHero,body.logged-in #salesSteps,body.logged-in #salesTopics
 <a href="#" onclick="show('board');renderBoard();return false">Peringkat</a>
 <a href="#" onclick="show('report');renderReport();return false">Laporan</a>
 <a href="#" id="priceNav" onclick="renderPricing();show('pricing');return false">Harga</a>
+<a href="#" id="accountNav" style="display:none" onclick="renderAccount();show('account');return false">Akun</a>
 <a href="#" id="authLink" onclick="authNav();return false">Masuk</a>
 </nav>
 </div></header>
@@ -276,6 +280,7 @@ body.logged-in #salesHero,body.logged-in #salesSteps,body.logged-in #salesTopics
 </div></section></div>
 <div class="view" id="view-report"><section><div class="wrap"><div class="panel" id="reportPanel" style="max-width:760px"></div></div></section></div>
 <div class="view" id="view-pricing"><section><div class="wrap" id="pricingPanel"></div></section></div>
+<div class="view" id="view-account"><section><div class="wrap"><div class="panel" id="accountPanel" style="max-width:640px"></div></div></section></div>
 <div class="view" id="view-checkout"><section><div class="wrap"><div class="panel" id="checkoutPanel"></div></div></section></div>
 </main>
 <footer><div class="wrap">
@@ -306,7 +311,7 @@ function me(){return currentUser}
 function profileToMe(row,user){
  return {id:row.id,email:row.email||(user&&user.email)||"",name:row.name||"Pemain",goal:row.goal||"",level:row.level||"",target:row.target||"",
   xp:row.xp||0,coins:row.coins||0,hearts:row.hearts==null?5:row.hearts,heartsAt:row.hearts_at||null,streak:row.streak||0,lastDay:row.last_day||"",
-  done:row.done||{},answers:row.answers||{},history:row.history||[],plan:row.plan||"gratis",planUntil:row.plan_until||""};
+  done:row.done||{},answers:row.answers||{},history:row.history||[],plan:row.plan||"gratis",planUntil:row.plan_until||"",gender:row.gender||"",avatar:row.avatar_data||""};
 }
 function saveMe(m){
  currentUser=m;
@@ -315,8 +320,12 @@ function saveMe(m){
  syncTimer=setTimeout(async()=>{
   const payload={name:m.name,goal:m.goal||"",level:m.level||"",target:m.target||"",xp:m.xp||0,coins:m.coins||0,
    hearts:m.hearts==null?5:m.hearts,hearts_at:m.heartsAt||null,streak:m.streak||0,last_day:m.lastDay||"",
-   done:m.done||{},answers:m.answers||{},history:m.history||[],updated_at:new Date().toISOString()};
-  const res=await sb.from("profiles").update(payload).eq("id",m.id);
+   done:m.done||{},answers:m.answers||{},history:m.history||[],gender:m.gender||"",avatar_data:m.avatar||"",updated_at:new Date().toISOString()};
+  let res=await sb.from("profiles").update(payload).eq("id",m.id);
+  if(res.error&&/gender|avatar_data|column/i.test(res.error.message||"")){
+   delete payload.gender;delete payload.avatar_data;
+   res=await sb.from("profiles").update(payload).eq("id",m.id);
+  }
   if(res.error)console.warn("Arena Neraca sync gagal",res.error.message);
  },500);
 }
@@ -478,8 +487,9 @@ function renderHome(){
  dash.style.display="";
 }
 function renderHud(){
- const m=me();const hud=document.getElementById("hud");const link=document.getElementById("authLink");
- if(!m){hud.innerHTML="";link.textContent="Masuk";renderHero(30);renderMap();renderPrices();renderHome();return}
+ const m=me();const hud=document.getElementById("hud");const link=document.getElementById("authLink");const accNav=document.getElementById("accountNav");
+ if(!m){hud.innerHTML="";link.textContent="Masuk";if(accNav)accNav.style.display="none";renderHero(30);renderMap();renderPrices();renderHome();return}
+ if(accNav)accNav.style.display="";
  const plan=planOf(m);
  if(refillHearts(m))saveMe(m);
  hud.innerHTML=
@@ -490,10 +500,84 @@ function renderHud(){
   '<span class="chip">🔥 '+(m.streak||0)+' hari</span>'+
   '<span class="chip gold">🪙 '+(m.coins||0)+'</span>'+
   '<span class="chip green">'+plan.name+'</span>';
- link.textContent="Halo, "+m.name.split(" ")[0]+" · Keluar";
+ link.innerHTML=(m.avatar?'<img class="navAvatar" src="'+m.avatar+'" alt="">':"")+"Halo, "+escHtml(m.name.split(" ")[0])+" · Akun";
  renderHero(bossHp(m));renderMap();renderPrices();renderHome();
 }
-async function authNav(){const m=me();if(m){if(sb)await sb.auth.signOut();currentUser=null;renderHud();toast("Sampai ketemu lagi. Progresmu aman kesimpan di akunmu.");show("home")}else show("auth")}
+function authNav(){const m=me();if(m){renderAccount();show("account")}else show("auth")}
+async function doLogout(){if(sb)await sb.auth.signOut();currentUser=null;renderHud();toast("Sampai ketemu lagi. Progresmu aman kesimpan di akunmu.");show("home")}
+function avatarHtml(m,size){
+ if(m.avatar)return '<img class="avatar" src="'+m.avatar+'" alt="Foto profil '+escHtml(m.name)+'">';
+ return '<div class="avatarFallback">'+escHtml((m.name||"P").trim().charAt(0).toUpperCase())+'</div>';
+}
+function genderText(g){return g==="laki-laki"?"Laki laki":g==="perempuan"?"Perempuan":"Belum diisi"}
+function renderAccount(){
+ const m=me();const el=document.getElementById("accountPanel");if(!el)return;
+ if(!m){el.innerHTML='<h2>Akun</h2><p style="color:var(--mut)">Masuk dulu, yuk. Habis itu data akunmu muncul di sini.</p><button class="btn" style="width:100%;margin-top:18px" onclick="show(\'auth\')">MASUK</button>';return}
+ const plan=planOf(m);
+ el.innerHTML='<h2>Akunku</h2>'+
+ '<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:18px 0">'+avatarHtml(m)+
+ '<div><div style="font-size:24px;font-weight:900">'+escHtml(m.name)+'</div>'+
+ '<div style="color:var(--mut)">'+escHtml(m.email)+'</div>'+
+ '<div style="color:var(--mut)">Jenis kelamin '+genderText(m.gender)+'</div>'+
+ '<div style="color:var(--mut)">Paket '+plan.name+(planUntilText(m)?" sampai "+planUntilText(m):"")+'</div></div></div>'+
+ '<label>Foto profil</label><input id="accAvatar" type="file" accept="image/*" onchange="uploadAvatar(this)">'+
+ (m.avatar?'<button class="btn small ghost" style="margin-top:10px" onclick="removeAvatar()">HAPUS FOTO PROFIL</button>':"")+
+ '<label>Nama</label><input id="accName" value="'+escHtml(m.name)+'" maxlength="60" autocomplete="name">'+
+ '<label>Email terdaftar</label><input value="'+escHtml(m.email)+'" disabled>'+
+ '<p class="note">Email ini yang dipakai buat masuk dan kode aktivasi paketmu, jadi nggak bisa diganti dari sini.</p>'+
+ '<label>Jenis kelamin</label><select id="accGender">'+
+ '<option value=""'+(!m.gender?" selected":"")+'>Belum diisi</option>'+
+ '<option value="laki-laki"'+(m.gender==="laki-laki"?" selected":"")+'>Laki laki</option>'+
+ '<option value="perempuan"'+(m.gender==="perempuan"?" selected":"")+'>Perempuan</option></select>'+
+ '<div id="accMsg"></div>'+
+ '<button class="btn" style="width:100%;margin-top:18px" onclick="saveAccount()">SIMPAN PERUBAHAN</button>'+
+ '<h3 style="margin:30px 0 6px">Ganti kata sandi</h3>'+
+ '<label>Kata sandi sekarang</label><input id="accPassNow" type="password" autocomplete="current-password" placeholder="Kata sandimu yang sekarang">'+
+ '<label>Kata sandi baru</label><input id="accPassNew" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter">'+
+ '<label>Ulangi kata sandi baru</label><input id="accPassNew2" type="password" autocomplete="new-password" placeholder="Ketik ulang kata sandi barunya">'+
+ '<div id="accPassMsg"></div>'+
+ '<button class="btn ghost" style="width:100%;margin-top:18px" onclick="changePassword()">GANTI KATA SANDI</button>'+
+ '<button class="btn ghost" style="width:100%;margin-top:26px" onclick="doLogout()">KELUAR DARI AKUN</button>';
+}
+async function saveAccount(){
+ const m=me();const msg=document.getElementById("accMsg");if(!m)return;
+ const name=document.getElementById("accName").value.trim();
+ const gender=document.getElementById("accGender").value;
+ if(!name){msg.innerHTML='<div class="err">Namanya jangan kosong, ya.</div>';return}
+ m.name=name;m.gender=gender;saveMe(m);renderHud();renderAccount();
+ toast("Data akunmu sudah kesimpan.");
+}
+function uploadAvatar(input){
+ const m=me();const file=input.files&&input.files[0];if(!m||!file)return;
+ const img=new Image();
+ img.onload=function(){
+  const size=256;const canvas=document.createElement("canvas");canvas.width=size;canvas.height=size;
+  const ctx=canvas.getContext("2d");const side=Math.min(img.width,img.height);
+  ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,size,size);
+  m.avatar=canvas.toDataURL("image/jpeg",0.85);saveMe(m);renderHud();renderAccount();
+  toast("Foto profilmu sudah kepasang.");
+  URL.revokeObjectURL(img.src);
+ };
+ img.onerror=function(){toast("Fotonya belum bisa dibaca. Coba foto lain, ya.")};
+ img.src=URL.createObjectURL(file);
+}
+function removeAvatar(){const m=me();if(!m)return;m.avatar="";saveMe(m);renderHud();renderAccount();toast("Foto profilmu sudah dihapus.")}
+async function changePassword(){
+ const m=me();const msg=document.getElementById("accPassMsg");if(!m||!sb)return;
+ const now=document.getElementById("accPassNow").value;
+ const baru=document.getElementById("accPassNew").value;
+ const baru2=document.getElementById("accPassNew2").value;
+ if(!now){msg.innerHTML='<div class="err">Isi kata sandi sekarang dulu, ya.</div>';return}
+ if(baru.length<6){msg.innerHTML='<div class="err">Kata sandi barunya minimal 6 karakter, ya.</div>';return}
+ if(baru!==baru2){msg.innerHTML='<div class="err">Ulangi kata sandi barunya belum sama. Cek lagi, ya.</div>';return}
+ msg.innerHTML='<div class="ok">Sebentar, kata sandimu lagi dicek.</div>';
+ const cek=await sb.auth.signInWithPassword({email:m.email,password:now});
+ if(cek.error){msg.innerHTML='<div class="err">Kata sandi sekarangnya belum cocok. Cek lagi, ya.</div>';return}
+ const res=await sb.auth.updateUser({password:baru});
+ if(res.error){msg.innerHTML='<div class="err">Kata sandinya belum bisa diganti. Coba lagi sebentar lagi, ya.</div>';return}
+ msg.innerHTML='<div class="ok">Kata sandimu sudah diganti. Pakai kata sandi baru itu buat masuk berikutnya, ya.</div>';
+ toast("Kata sandi sudah diganti.");
+}
 function pixelScene(){
  const R=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
  let s='<svg class="pixel" viewBox="0 0 720 300" role="img" aria-label="Ksatria pixel melawan Raja Neraca di gerbang kastil">';
