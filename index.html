@@ -149,6 +149,15 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--gold);color:#241a00;font-weight:700;border-radius:14px;padding:13px 24px;z-index:99;transition:transform .3s;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:92vw;text-align:center}
 .toast.show{transform:translateX(-50%) translateY(0)}
 .win{text-align:center;padding:10px 0}
+.strike{color:var(--mut);text-decoration:line-through;font-size:20px;font-weight:600}
+.promo{display:inline-block;background:#0d3a24;border:2px solid var(--green);color:#c9f5dd;border-radius:999px;padding:2px 12px;font-weight:700;font-size:14px;margin:4px 0}
+.pattern{margin-top:14px;background:rgba(20,16,46,.55);border:2px solid var(--gold);border-radius:14px;padding:14px 16px;text-align:left}
+.pattern h4{color:var(--gold);margin-bottom:8px}
+.pattern li{margin:6px 0 6px 20px}
+.lockbox{margin-top:14px;background:var(--bg2);border:2px dashed var(--line);border-radius:14px;padding:14px 16px;color:var(--mut)}
+.bar{height:14px;background:var(--bg2);border:2px solid var(--line);border-radius:999px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--green)}
+.reportrow{background:var(--bg2);border:3px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
 .win .big{font-size:64px}
 @media(max-width:640px){.plan.pop{transform:none}.nav nav{display:none}.node{width:56px;height:56px;margin:-28px 0 0 -28px}}
 </style>
@@ -161,6 +170,7 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 <a href="#" onclick="show('home');return false">Beranda</a>
 <a href="#" onclick="goMap();return false">Peta Level</a>
 <a href="#" onclick="show('board');renderBoard();return false">Peringkat</a>
+<a href="#" onclick="show('report');renderReport();return false">Laporan</a>
 <a href="#" onclick="show('pricing');return false">Harga</a>
 <a href="#" id="authLink" onclick="authNav();return false">Masuk</a>
 </nav>
@@ -190,7 +200,7 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 <div class="grid3">
 <div class="card"><div class="stepnum">LANGKAH 1</div><div class="ico">🗺️</div><h3>Buka levelmu</h3><p>Peta 30 level ini nemenin kamu dari jurnal dasar sampai case campuran. Satu level, satu case, beres.</p></div>
 <div class="card"><div class="stepnum">LANGKAH 2</div><div class="ico">⚔️</div><h3>Kerjain, terus serang</h3><p>Isi angka kunci neraca akhirmu. Kalau betul, boss kena damage, XP naik, koin nambah, streak tetap nyala.</p></div>
-<div class="card"><div class="stepnum">LANGKAH 3</div><div class="ico">🏆</div><h3>Tumbangin boss-nya</h3><p>Level 30 waktunya lawan boss beneran. Bulan depan ada boss baru yang lebih menantang.</p></div>
+<div class="card"><div class="stepnum">LANGKAH 3</div><div class="ico">🏆</div><h3>Tumbangin boss-nya</h3><p>Level 30 waktunya lawan boss beneran. Level baru bakal ditambah berkala, jadi petamu terus tumbuh.</p></div>
 </div></div></section>
 <section style="background:var(--bg2)"><div class="wrap">
 <h2>Yang dilatih di sini, yang sering ditanya penguji</h2>
@@ -219,7 +229,7 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 <details><summary>Awalnya beneran gratis?</summary><p>Beneran. 7 level pertama bisa kamu mainin tanpa bayar apa apa, tanpa batas hari. Bikin akun aja biar progresmu kesimpan.</p></details>
 <details><summary>Kalau mau lanjut berbayar, bayarnya gimana?</summary><p>Pilih paketnya, bayar lewat Dana, GoPay, atau QRIS ke nomor yang muncul. Terus kirim bukti bayar lewat tombol WhatsApp, pesannya sudah keisi otomatis. Nanti admin aktifin paketmu dan kasih kode aktivasi.</p></details>
 <details><summary>Progresku kesimpan di mana?</summary><p>Untuk sekarang akun dan progresmu kesimpan di perangkat yang kamu pakai. Akun yang bisa dibuka di semua perangkat lagi disiapin.</p></details>
-<details><summary>Aku sudah lumayan bisa, masih cocok nggak?</summary><p>Masih cocok. Case-nya naik pelan pelan dari dasar ke campuran yang lebih seru, boss tiap bulan juga makin sulit. Levelnya tetap kebuka berurutan biar alurnya enak.</p></details>
+<details><summary>Aku sudah lumayan bisa, masih cocok nggak?</summary><p>Masih cocok. Case-nya naik pelan pelan dari dasar ke campuran yang lebih seru, sampai lawan boss di Level 30. Level baru ditambah berkala dan levelnya tetap kebuka berurutan biar alurnya enak.</p></details>
 </div></div></section>
 <section style="text-align:center;background:var(--bg2)"><div class="wrap">
 <h2>Raja Neraca sudah nunggu di gerbang kastil</h2>
@@ -243,9 +253,10 @@ footer{border-top:3px solid var(--line);padding:30px 0 44px;text-align:center;co
 <p class="lead">Ini peringkat pemain yang kesimpan di perangkat ini, dari XP paling tinggi.</p>
 <div class="board" id="boardList"></div>
 </div></section></div>
+<div class="view" id="view-report"><section><div class="wrap"><div class="panel" id="reportPanel" style="max-width:760px"></div></div></section></div>
 <div class="view" id="view-pricing"><section><div class="wrap">
 <h2>Pilih paket yang cocok buat kamu</h2>
-<p class="lead">Semua pemain baru gratis 7 level pertama. Paket berbayar buka semua level, pembahasan pola kesalahan, dan nyawa tidak terbatas. Yang gratis punya 5 nyawa, jawaban salah ngurangin 1, nyawanya nambah lagi 1 tiap 30 menit.</p>
+<p class="lead">Semua pemain baru gratis 7 level pertama. Paket berbayar buka semua level, pembahasan pola kesalahan yang muncul tiap kamu jawab, template Excel yang bisa diunduh di tiap case, dan nyawa tidak terbatas. Paket Tahunan dapat laporan kelemahan per topik dari riwayat jawabanmu sendiri. Yang gratis punya 5 nyawa, jawaban salah ngurangin 1, nyawanya nambah lagi 1 tiap 30 menit.</p>
 <div class="pricegrid" id="priceGrid2"></div>
 <div class="panel" style="margin-top:34px">
 <h2 style="font-size:24px">Sudah bayar? Masukin kode aktivasinya di sini</h2>
@@ -269,8 +280,8 @@ const PAY_NUMBER="082286113009";
 const WA_NUMBER="6282286113009";
 const PLANS={
  gratis:{id:"gratis",name:"Gratis 7 Level",price:0,per:"buat semua pemain baru",days:0,openUntil:7,feats:["Case Level 1 sampai 7","Arena plus animasi serangan","XP, streak, dan peta level","Pembahasan dasar tiap case","5 nyawa, nambah 1 tiap 30 menit"],cta:"MULAI GRATIS"},
- bulanan:{id:"bulanan",name:"Bulanan",price:20000,per:"sebulan, bayar sekali aja",days:30,openUntil:30,feats:["Semua level, Level 1 sampai 30","Lawan boss di Level 30","Pembahasan pola kesalahan","Template Excel tiap case","Nyawa tidak terbatas"],cta:"PILIH BULANAN",pop:true,tag:"PALING DIPILIH"},
- tahunan:{id:"tahunan",name:"Tahunan",price:149000,per:"setahun, lebih hemat",days:365,openUntil:30,feats:["Semua isi paket Bulanan","Boss baru tiap bulan, setahun penuh","Laporan kelemahan per topik","Jatuhnya paling murah per bulan","Nyawa tidak terbatas"],cta:"PILIH TAHUNAN"}
+ bulanan:{id:"bulanan",name:"Bulanan",price:10000,per:"sebulan, bayar sekali aja",days:30,openUntil:30,feats:["Semua level, Level 1 sampai 30","Lawan boss di Level 30","Pembahasan pola kesalahan tiap jawaban","Template Excel bisa diunduh tiap case","Nyawa tidak terbatas"],cta:"PILIH BULANAN",pop:true,tag:"PALING DIPILIH"},
+ tahunan:{id:"tahunan",name:"Tahunan",price:100000,normalPrice:120000,promo:"Promo, hemat Rp20.000 dari harga normal 12 kali Bulanan",per:"setahun, lagi promo",days:365,openUntil:30,feats:["Semua isi paket Bulanan","Laporan kelemahan per topik dari riwayatmu","Level baru yang ditambah berkala ikut kebuka","Jatuhnya paling murah per bulan","Nyawa tidak terbatas"],cta:"PILIH TAHUNAN"}
 };
 const LS_USERS="arenaneraca_v3_users";
 const LS_SESSION="arenaneraca_v3_session";
@@ -415,7 +426,7 @@ function renderMap(){
 function renderPrices(){
  const html=Object.values(PLANS).map(p=>
   '<div class="plan'+(p.pop?" pop":"")+'">'+(p.tag?'<div class="tag">'+p.tag+'</div>':"")+
-  '<h3>'+p.name+'</h3><div class="amt">'+(p.price===0?"Rp0":rp(p.price))+'</div><div class="per">'+p.per+'</div><ul>'+
+  '<h3>'+p.name+'</h3>'+(p.normalPrice?'<div class="strike">'+rp(p.normalPrice)+'</div>':"")+'<div class="amt">'+(p.price===0?"Rp0":rp(p.price))+'</div>'+(p.promo?'<span class="promo">'+p.promo+'</span>':"")+'<div class="per">'+p.per+'</div><ul>'+
   p.feats.map(f=>"<li>"+f+"</li>").join("")+'</ul>'+
   '<button class="btn'+(p.pop?"":" ghost")+'" onclick="choosePlan(\''+p.id+'\')">'+p.cta+'</button></div>'
  ).join("");
@@ -463,7 +474,7 @@ async function doRegister(){
  const users=loadUsers();
  if(users[email])return fail("Email ini sudah terdaftar di perangkat ini. Masuk aja langsung.");
  users[email]={name:name,passHash:await hashPass(pass),goal:onboard.goal,level:onboard.level,target:onboard.target,
-  xp:0,coins:0,hearts:5,heartsAt:null,streak:0,lastDay:"",done:{},answers:{},plan:"gratis",planUntil:"",createdAt:today()};
+  xp:0,coins:0,hearts:5,heartsAt:null,streak:0,lastDay:"",done:{},answers:{},history:[],plan:"gratis",planUntil:"",createdAt:today()};
  saveUsers(users);localStorage.setItem(LS_SESSION,email);
  toast("Halo, selamat datang "+name.split(" ")[0]+"! Gratis 7 level pertamamu sudah aktif. Yuk main.");
  show("home");goMap();
@@ -539,6 +550,127 @@ function caseOf(day){
  if(MINI[day])return Object.assign({xp:50,coins:12},MINI[day]);
  return mixedCase(day);
 }
+
+const FIELD_TOPIC={
+ kas:["Kas","Kas akhir itu kas awal ditambah semua penerimaan tunai, terus dikurang semua pembayaran tunai. Pendapatan kredit dan pelunasan piutang jangan ketukar, ya."],
+ piutang:["Piutang usaha","Piutang akhir itu piutang awal ditambah pendapatan kredit, terus dikurang pelunasan yang diterima."],
+ perlengkapan:["Perlengkapan","Beban perlengkapan itu saldo awal ditambah pembelian, terus dikurang sisa akhir. Sisa akhir tetap jadi aset perlengkapan."],
+ sewa:["Sewa dibayar di muka","Bagi dulu sewa total dengan jumlah bulannya, terus kalikan bulan yang sudah terpakai. Sisanya tetap aset sewa dibayar di muka."],
+ akum:["Penyusutan","Akumulasi penyusutan akhir itu saldo awal ditambah beban penyusutan bulan ini. Bebannya dari harga perolehan dibagi umur manfaat."],
+ buku:["Penyusutan","Nilai buku itu harga perolehan dikurang akumulasi penyusutan akhir."],
+ beban:["Beban dan penyesuaian","Cek dulu beban ini jenisnya apa. Perlengkapan dari awal tambah beli kurang sisa. Sewa dari total dibagi bulan. Gaji terutang dicatat walau belum dibayar. Penyusutan dari harga dibagi umur manfaat."],
+ utang:["Utang dan akrual","Kalau bebannya sudah kejadian tapi belum dibayar, catat beban dan utang. Kalau uang muka belum selesai dikerjakan, sisanya tetap utang jasa."],
+ utangGaji:["Gaji terutang","Gaji yang sudah jadi beban bulan ini tapi belum dibayar dicatat jadi beban gaji dan utang gaji. Kasnya belum berkurang."],
+ pendDimuka:["Uang muka jasa","Uang muka itu utang dulu, bukan pendapatan. Bagian yang sudah selesai jadi pendapatan, sisanya tetap pendapatan diterima di muka."],
+ pendapatan:["Pendapatan","Pendapatan diakui pas pekerjaan selesai, tunai atau kredit sama sama dihitung. Pelunasan piutang bukan pendapatan baru. Uang muka yang belum selesai juga belum pendapatan."],
+ laba:["Laba bersih","Laba bersih itu total pendapatan dikurang total beban bulan ini. Pastikan pendapatan uang muka dan beban penyesuaian sudah masuk."],
+ aset:["Total aset","Total aset itu kas, piutang, perlengkapan, sewa dibayar di muka, dan peralatan, terus dikurang akumulasi penyusutan."],
+ rekon:["Rekonsiliasi bank","Saldo koran ditambah setoran dalam perjalanan, terus dikurang cek beredar. Saldo buku dikurang biaya admin yang belum dicatat. Dua sisi harus ketemu di angka yang sama."],
+ bulanan:["Sewa dibayar di muka","Beban sewa per bulan itu total sewa dibagi jumlah bulan masa sewanya."]
+};
+function topicOf(fieldKey,caseTopic){
+ const t=FIELD_TOPIC[fieldKey];
+ return t?t[0]:(caseTopic||"Topik case ini");
+}
+function patternHtml(day,wrongKeys,showValues){
+ const c=caseOf(day);
+ const keys=wrongKeys.length?wrongKeys:c.fields.map(f=>f[0]);
+ const seen={};
+ const items=[];
+ keys.forEach(k=>{
+  const f=c.fields.find(x=>x[0]===k);
+  const topic=topicOf(k,c.topic);
+  if(seen[topic])return;
+  seen[topic]=true;
+  const guide=(FIELD_TOPIC[k]||[])[1]||c.explain;
+  items.push("<li><b>"+topic+".</b> "+guide+(showValues&&f?" Di case ini, "+f[1].toLowerCase()+" hasilnya "+rp(f[2])+".":" Coba hitung lagi pakai angka di soal level ini, pelan pelan aja.")+"</li>");
+ });
+ return '<div class="pattern"><h4>🔍 Pembahasan pola kesalahanmu</h4><p>Ini pola topik yang tadi belum pas, khusus paket berbayar.</p><ul>'+items.join("")+'</ul></div>';
+}
+function lockedPatternHtml(){
+ return '<div class="lockbox">🔒 <b>Pembahasan pola kesalahan</b> ada di paket berbayar. Di sana kamu lihat topik mana yang belum pas, misalnya uang muka, perlengkapan, atau rekonsiliasi, lengkap sama cara hitungnya pakai angka case ini. <a href="#" onclick="show(\'pricing\');return false">Lihat paketnya</a></div>';
+}
+function xmlEsc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function sheetXml(name,rows){
+ const body=rows.map(r=>"<Row>"+r.map(c=>'<Cell><Data ss:Type="'+(typeof c==="number"?"Number":"String")+'">'+xmlEsc(c)+"</Data></Cell>").join("")+"</Row>").join("");
+ return '<Worksheet ss:Name="'+xmlEsc(name)+'"><Table>'+body+"</Table></Worksheet>";
+}
+function downloadTemplate(day){
+ const m=me();
+ if(!isPaid(m)){toast("Template Excel ini khusus paket berbayar. Naik paket dulu, yuk.");show("pricing");return}
+ const c=caseOf(day);
+ const div=document.createElement("div");
+ div.innerHTML=c.body.replace(/<\/(p|li|tr|h3)>/gi,"\n");
+ const soalLines=div.textContent.split("\n").map(x=>x.trim()).filter(Boolean);
+ const soal=[["Arena Neraca, Template Level "+day],["Case",c.title],["Topik",c.topic],[""],["Soal"]].concat(soalLines.map(x=>[x])).concat([[""],["Angka kunci yang harus kamu isi"]]).concat(c.fields.map(f=>[f[1],""]));
+ const jurnal=[["Tanggal","Akun","Debit","Kredit"]];
+ for(let i=0;i<20;i++)jurnal.push(["","","",""]);
+ const penyesuaian=[["Tanggal","Akun","Debit","Kredit"]];
+ for(let i=0;i<14;i++)penyesuaian.push(["","","",""]);
+ const neraca=[["Akun","Debit","Kredit"]];
+ c.fields.forEach(f=>neraca.push([f[1],"",""]));
+ for(let i=0;i<8;i++)neraca.push(["","",""]);
+ neraca.push(["Total","",""]);
+ const rekon=[["Keterangan","Jumlah"],["Saldo rekening koran",""],["Setoran dalam perjalanan",""],["Cek beredar",""],["Saldo buku bank",""],["Biaya admin belum dicatat",""],["Saldo seimbang",""]];
+ const xml='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
+  +sheetXml("Soal",soal)+sheetXml("Jurnal Umum",jurnal)+sheetXml("Jurnal Penyesuaian",penyesuaian)+sheetXml("Neraca Akhir",neraca)+sheetXml("Rekonsiliasi",rekon)+"</Workbook>";
+ const blob=new Blob([xml],{type:"application/vnd.ms-excel;charset=utf-8"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="Template_ArenaNeraca_Level"+day+".xls";
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ toast("Template Level "+day+" sudah terunduh. Buka di Excel, kerjain di sana, yuk.");
+}
+function templateBoxHtml(day){
+ const m=me();
+ if(isPaid(m))return '<div class="lockbox" style="border-style:solid;border-color:var(--green);color:var(--ink)">📗 <b>Template Excel Level '+day+'</b> siap diunduh. Isinya sheet Soal, Jurnal Umum, Jurnal Penyesuaian, Neraca Akhir, dan Rekonsiliasi, tanpa kunci jawaban.<div style="margin-top:12px"><button class="btn small" onclick="downloadTemplate('+day+')">UNDUH TEMPLATE EXCEL</button></div></div>';
+ return '<div class="lockbox">🔒 <b>Template Excel tiap case</b> khusus paket berbayar. Isinya sheet Soal, Jurnal Umum, Jurnal Penyesuaian, Neraca Akhir, dan Rekonsiliasi buat case level ini. <a href="#" onclick="show(\'pricing\');return false">Lihat paketnya</a></div>';
+}
+function renderReport(){
+ const el=document.getElementById("reportPanel");
+ const m=me();
+ if(!m){
+  el.innerHTML='<h2>Laporan kelemahan per topik</h2><p style="color:var(--mut)">Bikin akun gratis dulu, yuk. Laporan ini dibuat dari riwayat jawabanmu sendiri, bukan data karangan.</p><button class="btn" style="margin-top:18px" onclick="startFlow()">MULAI GRATIS</button>';
+  return;
+ }
+ const plan=planOf(m);
+ if(plan.id!=="tahunan"){
+  el.innerHTML='<div class="win"><div class="big">📊</div><h2 style="text-align:center">Laporan kelemahan per topik</h2>'+
+  '<p style="color:var(--mut);max-width:520px;margin:10px auto 18px">Ini benefit paket Tahunan. Laporannya dibuat dari riwayat jawaban akunmu sendiri, jadi isinya beneran pola salahmu, bukan contoh karangan.</p></div>'+
+  '<div class="lockbox">🔒 Di laporan Tahunan kamu bisa lihat topik yang paling sering salah, persen betul per topik, dan rekomendasi level mana yang enak diulang dulu. Topiknya misalnya uang muka, perlengkapan, sewa, penyusutan, gaji terutang, dan rekonsiliasi.</div>'+
+  '<p style="color:var(--mut);margin:16px 0">Paketmu sekarang '+plan.name+'. Tahunan lagi promo '+rp(PLANS.tahunan.price)+' dari harga normal '+rp(PLANS.tahunan.normalPrice)+'.</p>'+
+  '<button class="btn" onclick="choosePlan(\'tahunan\')">PILIH TAHUNAN PROMO</button> '+
+  '<button class="btn ghost" onclick="show(\'pricing\')">LIHAT SEMUA PAKET</button>';
+  return;
+ }
+ const history=m.history||[];
+ if(!history.length){
+  el.innerHTML='<h2>Laporan kelemahanmu</h2><p style="color:var(--mut)">Belum ada riwayat jawaban di akun ini. Main satu level dulu, yuk. Habis itu laporanmu langsung kebentuk dari jawabanmu sendiri.</p><button class="btn" style="margin-top:18px" onclick="goMap()">BUKA PETA LEVEL</button>';
+  return;
+ }
+ const agg={};
+ history.forEach(h=>{
+  const c=caseOf(h.day);
+  Object.keys(h.fields||{}).forEach(k=>{
+   const topic=topicOf(k,c.topic);
+   agg[topic]=agg[topic]||{topic:topic,total:0,correct:0,wrongDays:{}};
+   agg[topic].total++;
+   if(h.fields[k])agg[topic].correct++;
+   else agg[topic].wrongDays[h.day]=true;
+  });
+ });
+ const rows=Object.values(agg).map(r=>Object.assign(r,{pct:r.total?Math.round(r.correct/r.total*100):0})).sort((a,b)=>a.pct-b.pct||b.total-a.total);
+ const weakest=rows[0];
+ const recDays=Object.keys(weakest.wrongDays).slice(0,3);
+ el.innerHTML='<h2>Laporan kelemahanmu</h2>'+
+ '<p style="color:var(--mut);margin-bottom:18px">Dibuat dari '+history.length+' kali kamu kirim jawaban di akun ini. Yang paling atas itu topik yang paling perlu dilatih lagi.</p>'+
+ rows.map(r=>'<div class="reportrow"><b>'+r.topic+'</b> · '+r.pct+' persen betul dari '+r.total+' angka kunci<div class="bar"><i style="width:'+r.pct+'%"></i></div><span style="color:var(--mut)">'+(r.pct===100?"Topik ini sudah aman, mantap.":r.pct>=70?"Sudah lumayan, tinggal dirapikan dikit.":"Topik ini masih sering bikin kejebak. Pelan pelan aja, ulangi levelnya.")+'</span></div>').join("")+
+ '<div class="pattern"><h4>🎯 Rekomendasi buat kamu</h4><p>Ulangi dulu topik <b>'+weakest.topic+'</b>'+(recDays.length?', mulai dari Level '+recDays.join(", Level "):"")+'. Habis itu lanjut level berikutnya, ya.</p>'+
+ (recDays.length?'<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">'+recDays.map(d=>'<button class="btn small" onclick="openNode('+d+')">ULANGI LEVEL '+d+'</button>').join("")+'</div>':"")+
+ '</div>';
+}
+
 let currentDay=1;
 function openNode(day){
  const m=me();
@@ -578,7 +710,7 @@ function renderLesson(day){
  '<div class="scene" style="margin:0 0 18px"><div class="stars"></div>'+
  '<div class="bossbar"><span class="pix">RAJA NERACA</span><div class="segs" id="lessonSegs"></div><span class="hp" id="lessonHp"></span></div>'+
  '<div class="stage" id="lessonStage"></div><div class="slashline" id="lessonSlash"></div><div class="dmg" id="lessonDmg">-1</div></div>'+
- '<div class="casebox">'+c.body+'</div>'+
+ '<div class="casebox">'+c.body+'</div>'+templateBoxHtml(day)+
  '<h3 style="margin-bottom:12px">Isi angka kuncinya di sini</h3>'+
  '<p class="note" style="margin-bottom:14px">Tulis angkanya aja, tanpa titik dan tanpa koma. Contohnya 28500000.</p>'+
  c.fields.map(f=>'<div class="field"><label>'+f[1]+'</label><input id="f_'+f[0]+'" inputmode="numeric" placeholder="0" value="'+((m.answers&&m.answers[day]&&m.answers[day][f[0]])||"")+'"></div>').join("")+
@@ -637,9 +769,11 @@ function checkLesson(day){
  const c=caseOf(day);
  if(refillHearts(m))saveMe(m);
  if(!isPaid(m)&&m.hearts<=0){updateHeartGate();toast("Nyawamu lagi habis. Tunggu isi ulang sampai keisi lagi, atau naik paket biar nyawanya tidak terbatas.");return}
- let correct=0;const answers={};
- c.fields.forEach(f=>{const v=parseNum(document.getElementById("f_"+f[0]).value);answers[f[0]]=v;if(v===f[2])correct++});
+ let correct=0;const answers={};const wrongKeys=[];const fieldResult={};
+ c.fields.forEach(f=>{const v=parseNum(document.getElementById("f_"+f[0]).value);answers[f[0]]=v;fieldResult[f[0]]=(v===f[2]);if(v===f[2])correct++;else wrongKeys.push(f[0])});
  m.answers=m.answers||{};m.answers[day]=answers;
+ m.history=m.history||[];m.history.push({day:day,at:today(),fields:fieldResult});
+ if(m.history.length>300)m.history=m.history.slice(-300);
  const fb=document.getElementById("lessonFeedback");
  const ratio=correct/c.fields.length;
  if(ratio===1){
@@ -660,7 +794,7 @@ function checkLesson(day){
   setTimeout(renderLessonBoss,650);
   const next=day<30?day+1:null;
   fb.className="feedback good";
-  fb.innerHTML="🏆 <b>Kena telak. Mantap!</b> Semua "+correct+" angka kuncinya betul. "+c.explain+
+  fb.innerHTML="🏆 <b>Kena telak. Mantap!</b> Semua "+correct+" angka kuncinya betul. "+c.explain+(isPaid(m)?patternHtml(day,[],true):lockedPatternHtml())+
    (first?"<br><b>+"+c.xp+" XP dan +"+c.coins+" koin</b> masuk ke akunmu. Darah Raja Neraca sisa "+bossHp(m)+" dari 30. Dikit lagi tumbang.":"")+
    '<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">'+
    (next?'<button class="btn small" onclick="openNode('+next+')">LANJUT LEVEL '+next+' →</button>':"")+
@@ -679,7 +813,7 @@ function checkLesson(day){
    heartMsg=m.hearts>0?("Nyawamu berkurang satu, sisa "+m.hearts+". Nyawa berikutnya keisi dalam "+fmtCountdown(nextHeartIn(m))+"."):("Nyawamu lagi habis. Tunggu isi ulang "+fmtCountdown(nextHeartIn(m))+" sampai keisi lagi, atau naik paket biar nyawanya tidak terbatas.");
   }
   fb.className="feedback bad";
-  fb.innerHTML="💥 <b>Yah, boss-nya masih nangkis.</b> "+correct+" dari "+c.fields.length+" angka sudah betul, sisanya cek lagi, yuk. Dikit lagi. "+heartMsg+"<br>"+c.explain;
+  fb.innerHTML="💥 <b>Yah, boss-nya masih nangkis.</b> "+correct+" dari "+c.fields.length+" angka sudah betul, sisanya cek lagi, yuk. Dikit lagi. "+heartMsg+"<br>"+c.explain+(isPaid(m)?patternHtml(day,wrongKeys,false):lockedPatternHtml());
   renderHud();updateHeartGate();
  }
  fb.scrollIntoView({behavior:"smooth",block:"center"});
@@ -737,7 +871,7 @@ function renderCheckout(){
  '<p style="color:var(--mut)">Dana dan GoPay atas nama pemilik Arena Neraca. Buat QRIS, pindai kode QRIS Dana pemilik atau kirim langsung ke nomor Dana ini.</p>'+
  '<div class="copyrow"><span class="num">'+PAY_NUMBER+'</span><button class="btn small" onclick="copyText(\''+PAY_NUMBER+'\',\'Nomornya sudah kesalin.\')">SALIN NOMOR</button></div>'+
  '<h3 style="margin:20px 0 6px">3. Transfer jumlahnya persis segini</h3>'+
- '<div class="sumrow"><span>Harga paket '+p.name+'</span><span>'+rp(p.price)+'</span></div>'+
+ (p.normalPrice?'<div class="sumrow"><span>Harga normal Tahunan, 12 kali Bulanan</span><span class="strike" style="font-size:16px">'+rp(p.normalPrice)+'</span></div><div class="sumrow"><span>Promo Tahunan, hemat '+rp(p.normalPrice-p.price)+'</span><span>'+rp(p.price)+'</span></div>':'<div class="sumrow"><span>Harga paket '+p.name+'</span><span>'+rp(p.price)+'</span></div>')+
  '<div class="sumrow"><span>Kode unik buat pembayaranmu</span><span>'+code+'</span></div>'+
  '<div class="sumrow total"><span>Total transfer</span><span>'+rp(total)+'</span></div>'+
  '<p class="note" style="margin:8px 0 4px">Kode unik tiga digit ini bantu admin mengenali pembayaranmu. Transfer persis sampai digit terakhir, ya.</p>'+
